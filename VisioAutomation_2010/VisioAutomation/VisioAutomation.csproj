@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <Description>Low-level .NET helpers for Microsoft Visio automation.</Description>
     <AssemblyTitle>VisioAutomation 2010</AssemblyTitle>
