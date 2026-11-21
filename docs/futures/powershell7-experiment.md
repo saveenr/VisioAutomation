@@ -6,7 +6,7 @@ Experiment [#277](https://github.com/saveenr/VisioAutomation/issues/277), run 20
 
 ## Summary
 
-The move is much smaller than expected. The libraries and the cmdlet project compile for `net10.0-windows` **and for `net11.0-windows`, with only project-file edits and no source-code changes**, and the resulting module loaded in PowerShell 7 and ran the cmdlets we tried against live Visio, including a directed-graph draw that goes through MSAGL. Even the **unchanged net472 build imports and runs in PowerShell 7**. The real work is in packaging, tests, the .NET version choice (it decides which PowerShell 7 versions are supported, see problem 1) and keeping Windows PowerShell 5.1 supported.
+The move is much smaller than expected. The libraries and the cmdlet project compile for `net10.0-windows` **and for `net11.0-windows`, with only project-file edits and no source-code changes**, and the resulting module loaded in PowerShell 7 and ran the cmdlets we tried against live Visio, including a directed-graph draw that goes through MSAGL. Even the **unchanged net472 build imports and runs in PowerShell 7**. The existing test suites also ported with one source change and all 360 tests passed on net11 against live Visio. The real work is in packaging, the .NET version choice (it decides which PowerShell 7 versions are supported, see problem 1) and keeping Windows PowerShell 5.1 supported.
 
 ## What happened, step by step
 
@@ -43,7 +43,13 @@ All in project files; none in C# source.
 4. **One build cannot serve both PowerShell hosts** (step 4 above). If Windows PowerShell 5.1 users must keep working, ship net472 and `net10.0-windows` builds: either one module with a per-edition folder layout, or two modules. The repo sets `AppendTargetFrameworkToOutputPath=false`, so a multi-target build would overwrite one TFM's output with the other's; that property has to go (or the output path become per-TFM), and the scripts below must follow.
 5. **The manifest needs work.** `Visio.psd1` says `PowerShellVersion = '5.1'` and has no `CompatiblePSEditions`. It still imported in PowerShell 7, but a real PS 7 module needs `CompatiblePSEditions`, the right `PowerShellVersion`, and a decision about `RequiredAssemblies` (the list names `Microsoft.Msagl.dll` and `GenTreeOps.dll`, which have to be present).
 6. **Packaging and CI assume the current layout.** `release-psmodule.yml` stages `VisioPowerShell\bin\Release` and checks for four files; `InstallForCurrentUser.ps1` globs `bin\<config>\*.dll`; `scripts\Test-AssemblyMetadata.ps1` runs under Windows PowerShell 5.1 (`shell: powershell`) and reads the built assemblies. All need review for a layout with more than one target. The `msbuild` call on the solution and the `windows-2025-vs2026` runner should handle `net10.0-windows`, but this was not run in CI.
-7. **Tests were not moved (not attempted).** `VTest.PowerShell` hosts a runspace using the net472 `Microsoft.PowerShell.3.ReferenceAssemblies` and references net472 projects. Testing the net10 module needs the test projects on `net10.0-windows`, MSTest's .NET adapter, and a runspace host built on `Microsoft.PowerShell.SDK` (PowerShell 7's own hosting package). The test base class `Framework.VTest` and the per-testhost Visio singleton with `[AssemblyCleanup]` would need rechecking. This is the largest piece of real work and was not sized.
+7. **The test suites port with one source change and pass: 360 of 360 on net11.** The four test projects were retargeted to `net11.0-windows` and run with `dotnet test` against live Visio: `VTest` 108, `VTest.Models` 118, `VTest.Scripting` 46, `VTest.PowerShell` 88. That equals the net472 baseline count of 360, with no failures and no skips. The `VTest.PowerShell` runspace host ran on the real PowerShell 7.7.0 hosting package. Details, all found by doing it:
+   - **Project-file changes per test project:** target `net11.0-windows`; `PlatformTarget` x64 (the old runs used `vstest.console /Platform:x64`); remove the legacy `System.*` references, the binding-redirect properties and the net472 reference-assemblies package; replace `Microsoft.PowerShell.3.ReferenceAssemblies` with `Microsoft.PowerShell.SDK` 7.7.0 (the version must match the PowerShell 7 / .NET line being tested); add `Microsoft.NET.Test.Sdk`. I also set `UseWindowsForms` on all four; I did not check which of them actually need it.
+   - **One source change:** `VTest.PowerShell/Framework/VTestPowerShellSession.cs` used `System.Management.Automation.RunspaceInvoke`, which does not exist in PowerShell 7's SDK (`CS0234`). The field was created and disposed but never used, so it was deleted.
+   - **`Microsoft.NET.Test.Sdk` 18.12.0 failed to restore** (`Microsoft.TestPlatform.ObjectModel` 18.12.0 not yet on nuget.org, `NU1102`); 18.10.1 worked. Check the version at the time.
+   - **The test command changes.** `docs/BUILDING.md` runs `vstest.console.exe ... /Platform:x64` from Visual Studio; on net11 use `dotnet test` (which also needs the SDK 11 pin).
+   - **The solution no longer builds as a whole.** `VSamples`, `VSamples.Docs` and `VPlayground` are net472 executables that reference the libraries, so they fail restore (`NU1201`) once the libraries are net11. They have to be retargeted too, or kept out of the solution for the new line. `VSamples.Docs` matters most because it is the docs sample check ([`decisions/doc-sample-checking.md`](../decisions/doc-sample-checking.md)).
+   - **No orphan Visio processes** after all four suites; the existing `[AssemblyCleanup]` hooks held on the new runtime. The per-testhost Visio singleton worked unchanged.
 8. **Existing `Get-VisioApplication` behavior is unchanged** (returns nothing when only a manually started Visio is running), same in 5.1 and 7. Not a migration issue; noted because it confused the first probe.
 
 ## Control: failures that were not PowerShell 7's fault
@@ -52,7 +58,7 @@ All in project files; none in C# source.
 
 ## Not tested
 
-- The test suites (see 7), CI, `Publish-VisioPSToGallery.ps1` and `InstallForCurrentUser.ps1`.
+- CI, `Publish-VisioPSToGallery.ps1` and `InstallForCurrentUser.ps1`. The suites were run once, in Debug, on net11 with the PowerShell 7.7.0 SDK; not on net10 / PowerShell 7.6, not in Release, and not with both targets built from one checkout.
 - Most of the 64 cmdlets. The tours covered about ten, plus the directed-graph path.
 - Visio versions other than the one installed, 32-bit Visio, and Windows PowerShell 5.1 on the net10 build beyond the load failure.
 - NetOffice and replacing the PIA ([#158](https://github.com/saveenr/VisioAutomation/issues/158)); out of scope.
@@ -62,7 +68,7 @@ All in project files; none in C# source.
 1. Decide the target .NET version (problem 1: `net11` means PowerShell 7.7+ only, `net10` covers 7.6 and 7.7) and whether 5.1 stays supported (problem 4). These two decisions shape everything else.
 2. Multi-target the four libraries, with the project-file changes above, and fix the output-path property.
 3. Test the PIA, MSAGL and WinForms-touching code paths on the new target against live Visio; this is the real risk.
-4. Port the test projects and runspace host (finding 7); run the full suite on both targets.
+4. Port the test projects (problem 7: mostly project-file edits and one deleted field); run the full suite on each target, and retarget `VSamples`, `VSamples.Docs` and `VPlayground` so the solution builds.
 5. Update the manifest, packaging scripts, `Test-AssemblyMetadata.ps1` and the two release workflows, then do the dry runs.
 6. Document the PowerShell 7 support and the version-compatibility tables.
 

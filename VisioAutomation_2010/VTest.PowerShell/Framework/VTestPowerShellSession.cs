@@ -7,7 +7,6 @@ namespace VTest.PowerShell.Framework
         protected SMA.PowerShell _powershell;
         protected SMA.Runspaces.InitialSessionState _sessionstate;
         protected SMA.Runspaces.Runspace _runspace;
-        protected SMA.RunspaceInvoke _invoker;
 
         public VTestPowerShellSession(params string[] modules)
         {
@@ -20,7 +19,6 @@ namespace VTest.PowerShell.Framework
             this._runspace.Open();
             this._powershell = SMA.PowerShell.Create();
             this._powershell.Runspace = this._runspace;
-            this._invoker = new SMA.RunspaceInvoke(this._runspace);
         }
 
         public void CleanUp()
@@ -30,11 +28,6 @@ namespace VTest.PowerShell.Framework
             {
                 this._powershell.Dispose();
                 this._powershell = null;
-            }
-            if (this._invoker != null)
-            {
-                this._invoker.Dispose();
-                this._invoker = null;
             }
             if (this._runspace != null)
             {

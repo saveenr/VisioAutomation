@@ -26,6 +26,8 @@
          (different paths in each csproj). -->
     <PackageVersion Include="Microsoft.PowerShell.3.ReferenceAssemblies" Version="1.0.0" />
     <PackageVersion Include="PowerShellStandard.Library" Version="5.1.1" />
+    <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.7.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
 
     <!-- MSTest 4.x test stack. -->
     <PackageVersion Include="MSTest.TestAdapter" Version="4.2.2" />
