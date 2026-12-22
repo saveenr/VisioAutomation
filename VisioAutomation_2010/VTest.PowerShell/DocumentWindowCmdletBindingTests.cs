@@ -191,6 +191,20 @@ namespace VTest.PowerShell
         }
 
         [MUT.TestMethod]
+        public void OutVisioApplication_DataTableModelColumnWidths_CanBeSetFromAPowerShellArray()
+        {
+            // PowerShell passes object[] (and a bare number), which it must be able to convert to the property's type.
+            var widths = DocumentWindowCmdletBindingTests.Session.RunInNewDocument<double>(
+                "$dt = New-Object System.Data.DataTable; $null = $dt.Columns.Add('A'); $null = $dt.Columns.Add('B'); $null = $dt.Rows.Add('1', '2'); " +
+                "$m = New-Object VisioAutomation.Models.Data.DataTableModel; $m.DataTable = $dt; " +
+                "$m.ColumnWidths = 2, 1.5; $m.RowHeights = 0.5; " +
+                "$m | Out-VisioApplication; Get-VisioShape | Sort-Object Text | ForEach-Object { $_.CellsU('Width').ResultIU }");
+            MUT.Assert.AreEqual(2, widths.Count);
+            MUT.Assert.AreEqual(2.0, widths[0], 1e-6);
+            MUT.Assert.AreEqual(1.5, widths[1], 1e-6);
+        }
+
+        [MUT.TestMethod]
         public void OutVisioApplication_PipedXmlModel_DrawsTheTree()
         {
             var counts = DocumentWindowCmdletBindingTests.Session.RunInNewDocument<int>(

@@ -180,6 +180,70 @@ namespace VTest.Models
             client.Document.CloseDocument(VisioScripting.TargetDocuments.Auto);
         }
 
+        [MUT.TestMethod]
+        public void DrawDataTableModel_ColumnWidthsAndRowHeights_SizeEachColumnAndRow()
+        {
+            // The third column and second row are not listed, so they use CellWidth and CellHeight.
+            // The extra row height has no row, so it is ignored.
+            var model = new VisioAutomation.Models.Data.DataTableModel();
+            model.DataTable = make_table(3, 2);
+            model.CellWidth = 3.0;
+            model.CellHeight = 0.75;
+            model.ColumnWidths = new[] { 2.0, 1.5 };
+            model.RowHeights = new[] { 0.5 };
+
+            var client = this.GetScriptingClient();
+            client.Document.NewDocument();
+            client.Model.DrawDataTableModelIntoPage(VisioScripting.TargetPage.Auto, model);
+
+            var shapes = this.GetVisioApplication().ActivePage.Shapes.Cast<IVisio.Shape>().ToList();
+            MUT.Assert.AreEqual(6, shapes.Count);
+            assert_size(shapes, "r0c0", 2.0, 0.5);
+            assert_size(shapes, "r0c1", 1.5, 0.5);
+            assert_size(shapes, "r0c2", 3.0, 0.5);
+            assert_size(shapes, "r1c0", 2.0, 0.75);
+            assert_size(shapes, "r1c2", 3.0, 0.75);
+
+            client.Document.CloseDocument(VisioScripting.TargetDocuments.Auto);
+        }
+
+        [MUT.TestMethod]
+        public void DrawDataTableModel_MoreSizesThanColumnsAndRows_IgnoresTheExtras()
+        {
+            var model = new VisioAutomation.Models.Data.DataTableModel();
+            model.DataTable = make_table(1, 1);
+            model.ColumnWidths = new[] { 2.0, 9.0 };
+            model.RowHeights = new[] { 0.5, 9.0 };
+
+            var client = this.GetScriptingClient();
+            client.Document.NewDocument();
+            client.Model.DrawDataTableModelIntoPage(VisioScripting.TargetPage.Auto, model);
+
+            var shapes = this.GetVisioApplication().ActivePage.Shapes.Cast<IVisio.Shape>().ToList();
+            MUT.Assert.AreEqual(1, shapes.Count);
+            assert_size(shapes, "r0c0", 2.0, 0.5);
+
+            client.Document.CloseDocument(VisioScripting.TargetDocuments.Auto);
+        }
+
+        [MUT.TestMethod]
+        public void DrawDataTableModel_NonPositiveColumnWidth_ThrowsAndNamesTheEntry()
+        {
+            var model = new VisioAutomation.Models.Data.DataTableModel();
+            model.DataTable = make_table(2, 1);
+            model.ColumnWidths = new[] { 1.0, 0.0 };
+
+            var client = this.GetScriptingClient();
+            client.Document.NewDocument();
+
+            var ex = MUT.Assert.ThrowsExactly<System.ArgumentOutOfRangeException>(
+                () => client.Model.DrawDataTableModelIntoPage(VisioScripting.TargetPage.Auto, model));
+            MUT.Assert.AreEqual("ColumnWidths[1]", ex.ParamName);
+            MUT.Assert.AreEqual(0, this.GetVisioApplication().ActivePage.Shapes.Count);
+
+            client.Document.CloseDocument(VisioScripting.TargetDocuments.Auto);
+        }
+
         private static System.Data.DataTable make_table(int columns, int rows)
         {
             var dt = new System.Data.DataTable();
