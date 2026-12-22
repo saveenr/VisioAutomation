@@ -10,6 +10,7 @@ Current verified counts and environment are recorded in [HANDOVER.md](../../docs
 |---|---|
 | `BasicTests.cs` | Cmdlet smoke tests run through an in-process PowerShell session. |
 | `CmdletBindingTests.cs` | Switch binding, export overwrite, and invalid-point regression tests using the real parameter binder. |
+| `*CmdletBindingTests.cs` (the others) | Script-driven tests, one file per group of cmdlets; see [docs/TESTING.md](../../docs/TESTING.md). |
 | `ManifestTests.cs` | Compare manifest exports with cmdlet attributes in the built assembly; no Visio required. |
 | `SessionTests.cs` | Verify the runspace imports the exact local assembly without module autoloading; no Visio required. |
 | `VisioPSSession.cs` | Wrapper around a `System.Management.Automation.Runspaces` runspace plus the registered cmdlets. |

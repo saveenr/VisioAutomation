@@ -9,6 +9,15 @@ namespace VTest.PowerShell
     // keeps COM objects from crossing between the script and the test.
     public static class CmdletScriptExtensions
     {
+        // Script that draws a 1 x 1 rectangle with its lower left corner at (x, y) and stores it in "variable".
+        public static string Rect(string variable, double x, double y)
+        {
+            return string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "{0} = New-VisioShape -Rectangle -BoundingBox (New-VisioRectangle {1} {2} {3} {4}); ",
+                variable, x, y, x + 1, y + 1);
+        }
+
         // Runs "body" in a fresh Visio document and returns what it writes to the pipeline.
         // The document is closed afterward without a save prompt.
         public static List<T> RunInNewDocument<T>(this VisioPSSession session, string body)

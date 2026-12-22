@@ -68,14 +68,16 @@ The 56 cmdlets without a `VTest.PowerShell\BasicTests` test, grouped by surface 
 
 **Second slice done (2026-10-01):** `Get-VisioPage`, `Get-VisioShape`, `Get-VisioDocument`, `Select-VisioShape`, `New-VisioPage`, `Format-VisioPage`, `Remove-VisioPage`, `Format-VisioShape`, `New-VisioHyperlink`, `Set-VisioCustomProperty`, `Connect-VisioShape` (mandatory parameters only), `Format-VisioWindow` and the type-driven parameter sets of `Out-VisioApplication` now have binding tests (`PageCmdletBindingTests`, `ShapeCmdletBindingTests`, `DocumentWindowCmdletBindingTests`). They found two real bugs, both fixed (`Format-VisioPage -Width/-Height` and `New-VisioHyperlink -NewWindow/-Default/-Invisible/-SortKey`), and one open question, which is now resolved ([#232](https://github.com/saveenr/VisioAutomation/issues/232): `Get-VisioPage -ID` used the page index, not the page ID; `-ID` is now a real page ID and the new `-Index` takes positions, with tests).
 
+**Third slice done (2026-12-22):** the removers and cell setters ([#263](https://github.com/saveenr/VisioAutomation/issues/263)), then shape operations ([#293](https://github.com/saveenr/VisioAutomation/issues/293)), page operations ([#294](https://github.com/saveenr/VisioAutomation/issues/294)), and the application and document lifecycle ([#295](https://github.com/saveenr/VisioAutomation/issues/295)). Every cmdlet is now named in at least one `VTest.PowerShell` test. That is a breadth statement, not proof that every parameter is covered.
+
 The four cmdlets fixed in 4.6.1 — `Lock-VisioShape`, `Unlock-VisioShape`, `Export-VisioShape`, `New-VisioShape` — and `Connect-VisioShape` (pipeline parameter set, [#163](https://github.com/saveenr/VisioAutomation/issues/163), parked behind [#164](https://github.com/saveenr/VisioAutomation/issues/164)) are the highest-priority targets within this list. Their bug histories are evidence the binding surface needs guarding.
 
 ### `VisioScripting/Commands` (no dedicated test file)
 
 Public command-set classes consumed by cmdlets, no dedicated `Scripting_*Tests.cs` file:
 
-- `LayerCommands` — layer add/remove/membership; `VisioPowerShell/Commands/VisioShape/JoinVisioShape.cs` etc. ride on this.
-- `LockCommands` — direct backing for `Lock-VisioShape` / `Unlock-VisioShape`. Adding tests here also helps secure the 4.6.1 fix surface.
+- ~~`LayerCommands`~~ (done 2026-12-22, `LayerTests`) — layer add/remove/membership; `VisioPowerShell/Commands/VisioShape/JoinVisioShape.cs` etc. ride on this.
+- ~~`LockCommands`~~ (done 2026-12-22, `LockTests`) — direct backing for `Lock-VisioShape` / `Unlock-VisioShape`. Adding tests here also helps secure the 4.6.1 fix surface.
 - `ModelCommands` — backing for `Import-VisioModel`. The DOM/DirectedGraph/OrgChart drawing flows in `VTest.Models` exercise this transitively but no direct test pins the command-set surface.
 - `OutputCommands` — backing for `Out-Visio`. Probably small surface but currently unverified.
 - `UndoCommands` — `client.Undo.UndoLastAction()` is touched once in `ApplicationTests`, but undo/redo at the command-set level (incl. `BeginUndoScope` / `EndUndoScope` shapes) is not directly tested.
@@ -180,7 +182,7 @@ Tested only when their parent type is tested:
 If this list is pulled into actual test-writing work, the highest leverage cuts are:
 
 1. **PowerShell cmdlet binding tests for `Lock-`, `Unlock-`, `Export-VisioShape`, `New-VisioShape`, and `Connect-VisioShape`.** Five cmdlets, ~10 tests, directly guards the regression class that shipped in 4.6.1 and unblocks closing [#163](https://github.com/saveenr/VisioAutomation/issues/163) once [#164](https://github.com/saveenr/VisioAutomation/issues/164) is decided.
-2. **A `LockTests.cs` and `LayerTests.cs` in `VTest.Scripting`.** Two new files at the same shape as the existing 19, ~5 tests total, covers two of the eight fully-untested command sets and reinforces (1).
+2. **A `LockTests.cs` and `LayerTests.cs` in `VTest.Scripting`.** Done 2026-12-22. Two new files at the same shape as the existing 19, ~5 tests total, covers two of the eight fully-untested command sets and reinforces (1).
 3. ~~**A `VTest.Models\FormsTests.cs`.**~~ Dropped on 2026-11-20: the form page model was removed ([#220](https://github.com/saveenr/VisioAutomation/issues/220), [`decisions/developer-commands-removed.md`](decisions/developer-commands-removed.md)), so there is nothing left to test.
 
 The remainder of the list is hygiene: each item is small but the aggregate is open-ended. Any follow-up implementation issue should pick a cap (e.g. "add 30-50 tests targeting the high-priority list") rather than chase the whole audit.
