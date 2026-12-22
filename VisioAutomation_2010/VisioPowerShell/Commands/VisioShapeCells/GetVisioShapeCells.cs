@@ -66,7 +66,8 @@ namespace VisioPowerShell.Commands.VisioShapeCells
             VisioPowerShell.Internal.NamedSrcDictionary dicof_named_to_cell, 
             IList<string> cellnames)
         {
-            var invalid_names = cellnames.Where(cellname => !dicof_named_to_cell.ContainsKey(cellname)).ToList();
+            // Names can have wildcards. A name or pattern that matches no cell is an error.
+            var resolved_cellnames = dicof_named_to_cell.ExpandNames(cellnames, out var invalid_names);
 
             if (invalid_names.Count > 0)
             {
@@ -79,16 +80,9 @@ namespace VisioPowerShell.Commands.VisioShapeCells
 
             var query = new VisioAutomation.ShapeSheet.Query.CellQuery();
 
-            foreach (string cellname in cellnames)
+            foreach (string cellname in resolved_cellnames)
             {
-                foreach (var resolved_cellname in dicof_named_to_cell.ExpandKeyWildcard(cellname))
-                {
-                    if (!query.Columns.Contains(resolved_cellname))
-                    {
-                        var resolved_src = dicof_named_to_cell[resolved_cellname];
-                        query.Columns.Add(resolved_src, resolved_cellname);
-                    }
-                }
+                query.Columns.Add(dicof_named_to_cell[cellname], cellname);
             }
 
             return query;

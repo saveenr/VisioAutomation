@@ -105,6 +105,38 @@ namespace VisioPowerShell.Internal
             }
         }
 
+        // Turns names and wildcard patterns into the list of matching key names, without duplicates and
+        // in the order given. Anything that matches no key goes into "unmatched".
+        public List<string> ExpandNames(IEnumerable<string> names, out List<string> unmatched)
+        {
+            var expanded = new List<string>();
+            var seen = new HashSet<string>(this._dic.Comparer);
+            unmatched = new List<string>();
+
+            foreach (string name in names)
+            {
+                bool matched = false;
+                if (this._IsValidKeyWithWildCard(name))
+                {
+                    foreach (string key in this.ExpandKeyWildcard(name))
+                    {
+                        matched = true;
+                        if (seen.Add(key))
+                        {
+                            expanded.Add(key);
+                        }
+                    }
+                }
+
+                if (!matched)
+                {
+                    unmatched.Add(name);
+                }
+            }
+
+            return expanded;
+        }
+
         private static System.Text.RegularExpressions.Regex _get_regex_for_wild_card_pattern(string s)
         {
             string pat = "^" + System.Text.RegularExpressions.Regex.Escape(s).Replace(@"\*", ".*").Replace(@"\?", ".") + "$";

@@ -69,13 +69,14 @@ namespace VisioPowerShell.Commands.VisioPageCells
             VisioPowerShell.Internal.NamedSrcDictionary celldic,
             IList<string> cellnames)
         {
-            var invalid_names = cellnames.Where(cellname => !celldic.ContainsKey(cellname)).ToList();
+            // Names can have wildcards. A name or pattern that matches no cell is an error.
+            var resolved_cellnames = celldic.ExpandNames(cellnames, out var invalid_names);
 
             if (invalid_names.Count > 0)
             {
                 var quoted_names = invalid_names.Select( s=> string.Format("\"{0}\"",s));
                 string msg = "Invalid cell names: " + string.Join(",", quoted_names);
-                this.ThrowError(new System.ArgumentException(nameof(cellnames),msg),
+                this.ThrowError(new System.ArgumentException(msg),
                     "VisioAutomation.GetVisioPageCells.InvalidCellNames",
                     SMA.ErrorCategory.InvalidArgument,
                     cellnames);
@@ -83,19 +84,9 @@ namespace VisioPowerShell.Commands.VisioPageCells
 
             var query = new VisioAutomation.ShapeSheet.Query.CellQuery();
 
-            foreach (string cellname in cellnames)
+            foreach (string cellname in resolved_cellnames)
             {
-                // resolve any wildcards to the actual cell names
-                var resolved_cellnames = celldic.ExpandKeyWildcard(cellname);
-
-                foreach (var resolved_cellname in resolved_cellnames)
-                {
-                    if (!query.Columns.Contains(resolved_cellname))
-                    {
-                        var resolved_src = celldic[resolved_cellname];
-                        query.Columns.Add(resolved_src, resolved_cellname);
-                    }
-                }
+                query.Columns.Add(celldic[cellname], cellname);
             }
 
             return query;
