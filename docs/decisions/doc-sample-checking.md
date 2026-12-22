@@ -26,7 +26,7 @@ Compile-and-compare is sufficient. `VSamples.Docs` plus `Check-DocsSamples.ps1` 
 - The check is only as reliable as the habit of running it. CI has no docs checkout, so run the check script and build `VSamples.Docs` before each docs sweep at release.
 - "Does it work" is not covered. The existing `VTest` and `VTest.Scripting` suites exercise most of the same APIs against real Visio; spot-check a few key samples by hand at release.
 - The three exempt blocks are never checked.
-- The PowerShell docs have no equivalent check. That gap is separate from this decision.
+- The PowerShell docs had no equivalent check when this was decided. Since 2026-12-22 `scripts/Test-CmdletDocs.ps1` ([#172](https://github.com/saveenr/VisioAutomation/issues/172)) compares the cmdlet pages with the built module and parses every example. It does not run the examples, so wrong behavior claims are not covered there either.
 
 ## Cross-references
 

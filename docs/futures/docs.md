@@ -42,7 +42,7 @@ Backlog of documentation items, both in-repo developer docs and the user-facing 
 #### Cross-refs
 
 - *Decide where docs live long-term* (above) — the dev-docs-vs-user-docs policy question. This entry is about the user-docs side specifically.
-- [#131](https://github.com/saveenr/VisioAutomation/issues/131), [#133](https://github.com/saveenr/VisioAutomation/issues/133), [#172](https://github.com/saveenr/VisioAutomation/issues/172) — large doc-coverage work that will benefit from whichever structure is chosen. ([#132](https://github.com/saveenr/VisioAutomation/issues/132) closed; the original `VisioAutomation.Models` Tier 3 audit shipped 2026-05-07.)
+- [#131](https://github.com/saveenr/VisioAutomation/issues/131), [#133](https://github.com/saveenr/VisioAutomation/issues/133) — large doc-coverage work that will benefit from whichever structure is chosen. ([#132](https://github.com/saveenr/VisioAutomation/issues/132) closed; the original `VisioAutomation.Models` Tier 3 audit shipped 2026-05-07.)
 
 #### Effort
 
@@ -77,13 +77,3 @@ Backlog of documentation items, both in-repo developer docs and the user-facing 
 - **Why deferred (not in Group B):** speculatively-written troubleshooting pages age badly and tend to confuse more than help. Better to wait until we have a real corpus of user-reported failures to ground the page in. The candidate list above is the seed.
 - **How to apply:** when filing real bug reports / issues, tag those that are environmental ("works on my machine"-class) for inclusion. Build the page reactively from accumulated cases rather than upfront.
 - **Effort:** S–M once there's enough real material to justify it.
-
-### Check the PowerShell cmdlet docs against the module
-- **What:** Build a repeatable check that the [Visio PowerShell docs](https://saveenr.gitbook.io/visiopowershell/) (source repo: [VisioPowerShellDocs](https://github.com/saveenr/VisioPowerShellDocs)) match the current module. Tracked as [#172](https://github.com/saveenr/VisioAutomation/issues/172), narrowed on 2026-11-20 from "revise all user-facing docs for accuracy".
-  - **Inventory check:** compare `Get-Command -Module Visio` (cmdlets and parameters) with the cmdlet pages: every cmdlet has a page, every documented parameter exists, every parameter has a row. Needs no live Visio.
-  - **Code-block check:** run, or at least parse, the PowerShell code blocks. Find out first whether the 2026-05 runtime-failure script was kept.
-  - **Where it runs:** likely a local script that takes a docs checkout path, like `Check-DocsSamples.ps1`, plus a release-checklist step in [`HANDOVER.md`](../HANDOVER.md).
-- **Why:** The original audit is done: every cmdlet page was aligned with module 4.6.1 in 2026-05, the .NET docs got Tier 1 to 4 coverage, and the 3.2.0 / 4.8.0 and 5.0.0 / 5.1.0 release sweeps are merged. What was never automated is catching drift between releases on the PowerShell side; the .NET C# blocks already have one ([`decisions/doc-sample-checking.md`](../decisions/doc-sample-checking.md)).
-- **Approach:** Scope how much of the two checks can be scripted, then decide whether to build it.
-- **Cross-refs:** Distinct from *Decide where docs live long-term* (policy) and *Models docs follow-ups* (pages tied to open design issues).
-- **Effort:** M.
