@@ -402,5 +402,86 @@ namespace VTest.PowerShell
                 "Set-VisioPageCells -Cells (New-VisioShapeCells)");
             MUT.StringAssert.Contains(CmdletScriptExtensions.MessageOf(ex), "Cannot bind parameter 'Cells'");
         }
+
+        // -- Get-VisioShapeCells and Get-VisioPageCells: -Cell names and wildcards ------
+
+        private const string ColumnNames = "($t.Columns | ForEach-Object { $_.ColumnName }) -join '|'";
+
+        private static void ExpectInvalidCellNames(string body, string cmdlet, string name)
+        {
+            // The error is caught inside the script, so the result does not depend on how the
+            // session wraps errors.
+            var results = RemoverAndCellsCmdletBindingTests.Session.RunInNewDocument<string>(
+                rect("$a", 0, 0) +
+                "try { " + body + " | Out-Null; 'no error' } " +
+                "catch { $_.FullyQualifiedErrorId.Split(',')[0]; $_.Exception.Message }");
+            MUT.Assert.AreEqual(2, results.Count, string.Join(" / ", results));
+            MUT.Assert.AreEqual("VisioAutomation." + cmdlet + ".InvalidCellNames", results[0]);
+            MUT.StringAssert.StartsWith(results[1], "Invalid cell names: ");
+            MUT.StringAssert.Contains(results[1], name);
+        }
+
+        [MUT.TestMethod]
+        public void GetVisioShapeCells_AsteriskWildcard_ReturnsJustTheMatchingCells()
+        {
+            var results = RemoverAndCellsCmdletBindingTests.Session.RunInNewDocument<string>(
+                rect("$a", 0, 0) +
+                "$t = Get-VisioShapeCells -Shape $a -Cell 'fill*'; " +
+                "$names = @($t.Columns | ForEach-Object { $_.ColumnName } | Where-Object { $_ -ne 'ShapeID' }); " +
+                "\"$($names.Count -gt 1)|$($names -contains 'FillForeground')|$(@($names | Where-Object { $_ -notlike 'Fill*' }).Count)\"");
+            MUT.Assert.AreEqual("True|True|0", results.Single());
+        }
+
+        [MUT.TestMethod]
+        public void GetVisioShapeCells_QuestionMarkWildcard_MatchesOneCharacter()
+        {
+            var results = RemoverAndCellsCmdletBindingTests.Session.RunInNewDocument<string>(
+                rect("$a", 0, 0) +
+                "$t = Get-VisioShapeCells -Shape $a -Cell 'Fill?oreground'; " + ColumnNames);
+            MUT.Assert.AreEqual("ShapeID|FillForeground", results.Single());
+        }
+
+        [MUT.TestMethod]
+        public void GetVisioShapeCells_NameAlsoMatchedByAWildcard_IsReturnedOnce()
+        {
+            var results = RemoverAndCellsCmdletBindingTests.Session.RunInNewDocument<string>(
+                rect("$a", 0, 0) +
+                "$t = Get-VisioShapeCells -Shape $a -Cell 'fillforeground','Fill?oreground'; " + ColumnNames);
+            MUT.Assert.AreEqual("ShapeID|fillforeground", results.Single());
+        }
+
+        [MUT.TestMethod]
+        public void GetVisioShapeCells_WildcardWithoutAMatch_ReportsInvalidCellNames()
+        {
+            ExpectInvalidCellNames("Get-VisioShapeCells -Shape $a -Cell 'FillForeground','Zzz*'", "GetVisioShapeCells", "Zzz*");
+        }
+
+        [MUT.TestMethod]
+        public void GetVisioShapeCells_UnknownName_ReportsInvalidCellNames()
+        {
+            ExpectInvalidCellNames("Get-VisioShapeCells -Shape $a -Cell 'NoSuchCell'", "GetVisioShapeCells", "NoSuchCell");
+        }
+
+        [MUT.TestMethod]
+        public void GetVisioPageCells_AsteriskWildcard_ReturnsJustTheMatchingCells()
+        {
+            var results = RemoverAndCellsCmdletBindingTests.Session.RunInNewDocument<string>(
+                "$t = Get-VisioPageCells -Cell 'Page*'; " +
+                "$names = @($t.Columns | ForEach-Object { $_.ColumnName } | Where-Object { $_ -ne 'PageID' }); " +
+                "\"$($names -contains 'PageWidth')|$($names -contains 'PageHeight')|$(@($names | Where-Object { $_ -notlike 'Page*' }).Count)\"");
+            MUT.Assert.AreEqual("True|True|0", results.Single());
+        }
+
+        [MUT.TestMethod]
+        public void GetVisioPageCells_WildcardWithoutAMatch_ReportsInvalidCellNames()
+        {
+            ExpectInvalidCellNames("Get-VisioPageCells -Cell 'Zzz*'", "GetVisioPageCells", "Zzz*");
+        }
+
+        [MUT.TestMethod]
+        public void GetVisioPageCells_UnknownName_ReportsInvalidCellNames()
+        {
+            ExpectInvalidCellNames("Get-VisioPageCells -Cell 'NoSuchCell'", "GetVisioPageCells", "NoSuchCell");
+        }
     }
 }
