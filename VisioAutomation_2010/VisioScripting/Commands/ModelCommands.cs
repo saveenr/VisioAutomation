@@ -97,28 +97,86 @@ namespace VisioScripting.Commands
 
         public void DrawGridIntoPage(VisioScripting.TargetPage targetpage, GRID.GridLayout layout)
         {
+            if (layout == null)
+            {
+                throw new System.ArgumentNullException(nameof(layout));
+            }
+
             targetpage = targetpage.ResolveToPage(this._client);
+            this._client.Output.WriteVerbose("Start drawing grid: {0} columns, {1} rows", layout.ColumnCount, layout.RowCount);
+            this._client.Output.WriteVerbose("Drawing on page: \"{0}\"", targetpage.Page.Name);
             layout.PerformLayout();
 
             using (var undoscope = this._client.Undo.NewUndoScope(nameof(DrawGridIntoPage)))
             {
                 layout.Render(targetpage.Page);
             }
+
+            this._client.Output.WriteVerbose("Finished drawing grid");
         }
 
         public void DrawDataTableModelIntoPage(VisioScripting.TargetPage targetpage, VisioAutomation.Models.Data.DataTableModel dt_model)
         {
-            targetpage = targetpage.ResolveToPage(this._client);
+            if (dt_model == null)
+            {
+                throw new System.ArgumentNullException(nameof(dt_model));
+            }
 
-            var widths = Enumerable.Repeat<double>(dt_model.CellWidth, dt_model.DataTable.Columns.Count).ToList();
-            var heights = Enumerable.Repeat<double>(dt_model.CellHeight, dt_model.DataTable.Rows.Count).ToList();
+            if (dt_model.DataTable == null)
+            {
+                throw new System.ArgumentNullException(nameof(dt_model), "The model's DataTable must not be null");
+            }
+
+            int num_columns = dt_model.DataTable.Columns.Count;
+            int num_rows = dt_model.DataTable.Rows.Count;
+            var widths = _get_cell_sizes(dt_model.ColumnWidths, nameof(dt_model.ColumnWidths), dt_model.CellWidth, nameof(dt_model.CellWidth), num_columns);
+            var heights = _get_cell_sizes(dt_model.RowHeights, nameof(dt_model.RowHeights), dt_model.CellHeight, nameof(dt_model.CellHeight), num_rows);
+
+            targetpage = targetpage.ResolveToPage(this._client);
+            this._client.Output.WriteVerbose("Start drawing data table: {0} columns, {1} rows", num_columns, num_rows);
+            this._client.Output.WriteVerbose("Drawing on page: \"{0}\"", targetpage.Page.Name);
+
             var spacing = new VisioAutomation.Core.Size(dt_model.CellSpacing, dt_model.CellSpacing);
             this._draw_data_table(targetpage, dt_model.DataTable, widths, heights, spacing);
+
+            this._client.Output.WriteVerbose("Finished drawing data table");
+        }
+
+        // One size per column or row: the explicit size if there is one, otherwise the default.
+        private static List<double> _get_cell_sizes(double[] sizes, string sizes_name, double default_size, string default_name, int count)
+        {
+            var result = new List<double>(count);
+            for (int i = 0; i < count; i++)
+            {
+                bool is_explicit = sizes != null && i < sizes.Length;
+                double size = is_explicit ? sizes[i] : default_size;
+                if (!(size > 0.0))
+                {
+                    string name = is_explicit ? string.Format("{0}[{1}]", sizes_name, i) : default_name;
+                    throw new System.ArgumentOutOfRangeException(name, size, "The size must be greater than zero");
+                }
+
+                result.Add(size);
+            }
+
+            return result;
         }
 
         public void DrawXmlModelIntoPage(VisioScripting.TargetPage targetpage, VisioAutomation.Models.Data.XmlModel xmlmodel)
         {
+            if (xmlmodel == null)
+            {
+                throw new System.ArgumentNullException(nameof(xmlmodel));
+            }
+
+            if (xmlmodel.XmlDocument == null)
+            {
+                throw new System.ArgumentNullException(nameof(xmlmodel), "The model's XmlDocument must not be null");
+            }
+
             targetpage = targetpage.ResolveToPage(this._client);
+            this._client.Output.WriteVerbose("Start drawing XML model");
+            this._client.Output.WriteVerbose("Drawing on page: \"{0}\"", targetpage.Page.Name);
 
             var tree_drawing = new VisioAutomation.Models.Layouts.Tree.Drawing();
             this._build_from_xml_doc(xmlmodel.XmlDocument, tree_drawing);
@@ -127,6 +185,8 @@ namespace VisioScripting.Commands
             {
                 tree_drawing.Render(targetpage.Page);
             }
+
+            this._client.Output.WriteVerbose("Finished drawing XML model");
         }
 
         private void _build_from_xml_doc(System.Xml.XmlDocument xml_document, VisioAutomation.Models.Layouts.Tree.Drawing tree_drawing)
@@ -161,6 +221,11 @@ namespace VisioScripting.Commands
 
         public void DrawOrgChartDocument(ORG.OrgChartDocument chartdocument)
         {
+            if (chartdocument == null)
+            {
+                throw new System.ArgumentNullException(nameof(chartdocument));
+            }
+
             var cmdtarget = this._client.GetCommandTarget(CommandTargetFlags.RequireApplication);
 
             this._client.Output.WriteVerbose("Start OrgChart Rendering");
@@ -174,6 +239,17 @@ namespace VisioScripting.Commands
 
         public void DrawDirectedGraphDocument(GRAPH.DirectedGraphDocument dgdoc, GRAPH.DirectedGraphStyling dgstyling)
         {
+            if (dgdoc == null)
+            {
+                throw new System.ArgumentNullException(nameof(dgdoc));
+            }
+
+            // Checked before the new document is created, so a bad model does not leave a stray document open.
+            if (dgdoc.Layouts.Contains(null))
+            {
+                throw new System.ArgumentException("The directed graph document has a layout set to null", nameof(dgdoc));
+            }
+
             var cmdtarget = this._client.GetCommandTarget(CommandTargetFlags.RequireApplication);
 
             this._client.Output.WriteVerbose("Start rendering directed graph");
