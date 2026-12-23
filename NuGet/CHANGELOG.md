@@ -12,6 +12,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-22
+
+A minor release. Data tables can size each column and row, directed graph XML can choose connector masters and set more hyperlink options, and `Client.Document.OpenOriginalDocument` opens a file itself instead of a copy. No public member is removed or renamed. One fix can change results: code that uses `TargetShapes.ResolveToSelection` now acts only on the shapes it was given, not also on shapes that were already selected.
+
 ### Added
 - **`DataTableModel.ColumnWidths` and `RowHeights`** size individual columns and rows, in inches. Both are optional `double[]` properties: a column or row beyond the end of the array uses `CellWidth` or `CellHeight`, and extra entries are ignored. The default is `null`, which draws every cell at `CellWidth` by `CellHeight` as before. This restores the per-column and per-row sizing that left the public API with `DrawDataTable` in 5.0.0. ([#223](https://github.com/saveenr/VisioAutomation/issues/223))
 - **`DirectedGraphDocument.Styling`, and directed graph XML `connectormaster` and `connectorstencil` on `<documentoptions>`.** A document can now carry its own `DirectedGraphStyling` (the connector master and stencil for its edges). When set it is used instead of the styling passed to `DrawDirectedGraphDocument`, so a document is drawn the same way however it is drawn; an edge's own `MasterName` and `StencilName` still win over both. In XML, set both attributes or neither; setting only one raises `ArgumentException`. Default is `null`, which keeps today's behavior. Related to [#236](https://github.com/saveenr/VisioAutomation/issues/236), [#301](https://github.com/saveenr/VisioAutomation/issues/301).
