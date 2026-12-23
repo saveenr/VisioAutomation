@@ -13,7 +13,7 @@ namespace VSamples.Docs.Samples.Docs
             var blank = client.Document.NewDocument();
             var fromTemplate = client.Document.NewDocumentFromTemplate(@"C:\templates\flowchart.vstx");
 
-            // Open an existing drawing
+            // Open an unsaved copy of an existing drawing
             var existing = client.Document.OpenDocument(@"C:\drawings\plan.vsdx");
 
             // Save then close everything

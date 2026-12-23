@@ -73,6 +73,8 @@ namespace VisioScripting
                 throw new System.ArgumentOutOfRangeException("Shapes parameter must contain at least one shape");
             }
 
+            // SelectShapes adds to the selection. Clear it first, so that the operation applies to these shapes only.
+            client.Selection.SelectNone(VisioScripting.TargetWindow.Auto);
             client.Selection.SelectShapes(VisioScripting.TargetWindow.Auto, shapes);
         }
 

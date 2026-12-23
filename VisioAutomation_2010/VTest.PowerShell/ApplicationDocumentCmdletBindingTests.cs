@@ -200,6 +200,70 @@ namespace VTest.PowerShell
             }
         }
 
+        // Saves $doc with one rectangle to d.vsdx in the folder, closes it, and runs body, which opens $o
+        private static string RunWithSavedDrawing(TempFolder folder, string body)
+        {
+            return ApplicationDocumentCmdletBindingTests.Session.RunInNewDocument<string>(
+                "$file = '" + folder.File("d.vsdx") + "'; $o = $null; $d = New-VisioDocument; " + CmdletScriptExtensions.Rect("$a", 0, 0) +
+                "Save-VisioDocument $file; Close-VisioDocument -Document $d; " +
+                "try { " + body + " } finally { if ($o) { Close-VisioDocument -Document $o } }").Single();
+        }
+
+        [MUT.TestMethod]
+        public void OpenVisioDocument_WithoutOriginal_OpensAnUnsavedCopy()
+        {
+            using (var folder = new TempFolder())
+            {
+                var result = RunWithSavedDrawing(folder, "$o = Open-VisioDocument $file; \"$($o.Path)|$($o.Name -eq 'd.vsdx')\"");
+                MUT.Assert.AreEqual("|False", result);
+            }
+        }
+
+        [MUT.TestMethod]
+        public void OpenVisioDocument_Original_OpensTheFileSoThatSavingChangesIt()
+        {
+            using (var folder = new TempFolder())
+            {
+                var result = RunWithSavedDrawing(folder,
+                    "$o = Open-VisioDocument $file -Original; $same = $o.FullName -eq $file; " +
+                    CmdletScriptExtensions.Rect("$b", 3, 0) + "Save-VisioDocument; Close-VisioDocument -Document $o; $o = $null; " +
+                    "$o = Open-VisioDocument $file; \"$same|$($o.Pages[1].Shapes.Count)\"");
+                MUT.Assert.AreEqual("True|2", result);
+            }
+        }
+
+        [MUT.TestMethod]
+        public void OpenVisioDocument_OriginalStencil_OpensItForEditing()
+        {
+            using (var folder = new TempFolder())
+            {
+                var result = ApplicationDocumentCmdletBindingTests.Session.RunInNewDocument<string>(
+                    "$file = '" + folder.File("s.vssx") + "'; $s = New-VisioDocument; Save-VisioDocument $file -Document $s; Close-VisioDocument -Document $s; " +
+                    "$o = Open-VisioDocument $file -Original; try { \"$($o.FullName -eq $file)|$($o.ReadOnly)\" } finally { $o.Close() }").Single();
+                MUT.Assert.AreEqual("True|0", result);
+            }
+        }
+
+        [MUT.DataTestMethod]
+        [MUT.DataRow("")]
+        [MUT.DataRow(" -Original")]
+        public void OpenVisioDocument_RelativePath_UsesThePowerShellLocation(string option)
+        {
+            using (var folder = new TempFolder())
+            {
+                var result = RunWithSavedDrawing(folder,
+                    "Push-Location (Split-Path $file); try { $o = Open-VisioDocument 'd.vsdx'" + option + "; \"$($o.Pages[1].Shapes.Count)\" } finally { Pop-Location }");
+                MUT.Assert.AreEqual("1", result);
+            }
+        }
+
+        [MUT.TestMethod]
+        public void OpenVisioDocument_OriginalMissingFile_SaysTheFileDoesNotExist()
+        {
+            var ex = ApplicationDocumentCmdletBindingTests.Session.ExpectFailureInNewDocument("Open-VisioDocument 'C:\\no_such_folder\\none.vsdx' -Original");
+            MUT.StringAssert.Contains(CmdletScriptExtensions.MessageOf(ex), "does not exist");
+        }
+
         [MUT.TestMethod]
         public void OpenVisioDocument_StencilExtension_OpensItAsAStencil()
         {

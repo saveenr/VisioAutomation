@@ -5,8 +5,6 @@ namespace VTest.PowerShell
 {
     // Fourth slice of #173, first group (#293): Copy-, Join-, Split-, Test- and Measure-VisioShape,
     // Set-VisioText and New-VisioContainer.
-    // Copy- and Join-VisioShape -Shape add to the current selection instead of replacing it, which
-    // is issue #314, so these tests clear the selection first and do not depend on that behavior.
     [MUT.TestClass]
     public class ShapeOperationCmdletBindingTests
     {
@@ -48,6 +46,33 @@ namespace VTest.PowerShell
                 CmdletScriptExtensions.Rect("$a", 0, 0) + CmdletScriptExtensions.Rect("$b", 3, 0) +
                 "Select-VisioShape SelectNone; Copy-VisioShape; @(Get-VisioShape).Count");
             MUT.Assert.AreEqual(2, results.Single());
+        }
+
+        // -- -Shape ignores the current selection (#314). $c is drawn last, so it is selected. --
+
+        [MUT.DataTestMethod]
+        [MUT.DataRow("Copy-VisioShape -Shape $a; @(Get-VisioShape).Count -eq 4")]
+        [MUT.DataRow("(Join-VisioShape -Shape $a, $b).Shapes.Count -eq 2")]
+        [MUT.DataRow("$x = $c.CellsU('PinX').ResultIU; Format-VisioShape -Shape $a -NudgeX 1; $c.CellsU('PinX').ResultIU -eq $x")]
+        [MUT.DataRow("Format-VisioShape -Shape $a, $b -AlignHorizontal Left; $a.CellsU('PinX').ResultIU -eq 0.5 -and $b.CellsU('PinX').ResultIU -eq 0.5")]
+        public void ShapeParameter_AnotherShapeIsSelected_LeavesThatShapeOut(string script)
+        {
+            var results = ShapeOperationCmdletBindingTests.Session.RunInNewDocument<bool>(
+                CmdletScriptExtensions.Rect("$a", 0, 0) + CmdletScriptExtensions.Rect("$b", 3, 0) + CmdletScriptExtensions.Rect("$c", 6, 0) + script);
+            MUT.Assert.IsTrue(results.Single());
+        }
+
+        [MUT.TestMethod]
+        public void ExportVisioShape_AnotherShapeIsSelected_ExportsOnlyTheGivenShape()
+        {
+            using (var folder = new TempFolder())
+            {
+                var results = ShapeOperationCmdletBindingTests.Session.RunInNewDocument<bool>(
+                    CmdletScriptExtensions.Rect("$a", 0, 0) + CmdletScriptExtensions.Rect("$c", 6, 0) + "$a.Text = 'given'; $c.Text = 'selected'; " +
+                    "Export-VisioShape '" + folder.File("s.svg") + "' -Shape $a; " +
+                    "$svg = Get-Content '" + folder.File("s.svg") + "' -Raw; $svg.Contains('given') -and -not $svg.Contains('selected')");
+                MUT.Assert.IsTrue(results.Single());
+            }
         }
 
         // -- Join-VisioShape and Split-VisioShape --
