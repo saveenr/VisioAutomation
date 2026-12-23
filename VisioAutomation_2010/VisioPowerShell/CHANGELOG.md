@@ -12,6 +12,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-22
+
+A minor release. `Open-VisioDocument` gains an `-Original` switch, `Get-VisioShapeCells` and `Get-VisioPageCells` accept wildcards, `-Verbose` works on every cmdlet, and `Copy-VisioPage` and `Format-VisioWindow` are fixed. No cmdlet or parameter is removed or renamed.
+
+**Check these two changes before you upgrade** (details are under Changed):
+
+- `-Shape` on `Copy-`, `Join-`, `Export-` and `Format-VisioShape` now acts only on the shapes you pass, not also on shapes that were already selected.
+- The module folder no longer contains `System.Management.Automation.dll`. This matters only if a script or build refers to that file.
+
 ### Added
 - `DataTableModel` has optional `ColumnWidths` and `RowHeights` properties, so `Out-VisioApplication` can draw a data table with a different size for each column and row (`$model.ColumnWidths = 2, 1.5`). Leave them unset and tables are drawn as before. ([#223](https://github.com/saveenr/VisioAutomation/issues/223))
 - `Open-VisioDocument -Original` opens the file itself, so `Save-VisioDocument` saves back to it. Without the switch the cmdlet still opens a drawing as an unsaved copy and never changes the file, as before. ([#317](https://github.com/saveenr/VisioAutomation/issues/317))
@@ -25,6 +34,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Open-VisioDocument` now looks for a drawing with a relative path in the current PowerShell location. It used to look in the folder PowerShell was started in, which is now used only when the file is not in the current location. ([#317](https://github.com/saveenr/VisioAutomation/issues/317))
 
 ### Changed
+- The bundled VisioAutomation library is updated to 5.1.0 (see the [NuGet changelog](../../NuGet/CHANGELOG.md)).
 - `Out-VisioApplication -Verbose` now reports progress for grids, data tables and XML models, as it already did for org charts and directed graphs. A `DataTableModel` without a `DataTable`, or an `XmlModel` without an `XmlDocument`, now fails with a message that says what is missing instead of a null reference error. ([#223](https://github.com/saveenr/VisioAutomation/issues/223))
 - The module folder and release zip no longer contain a reference-only `System.Management.Automation.dll`. It was a build artifact that did nothing at runtime (Windows PowerShell uses its own copy). No cmdlet is affected, and `Import-Module Visio` works as before. ([#283](https://github.com/saveenr/VisioAutomation/issues/283))
   - If a script explicitly loaded the old path (`Add-Type -Path` or `[Reflection.Assembly]::LoadFrom` on the module folder's `System.Management.Automation.dll`), remove that call, or use `[System.Management.Automation.PSObject].Assembly` to get the running host's assembly. The load now fails with a file-not-found error.
