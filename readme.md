@@ -78,7 +78,7 @@ Release notes:
 
 Per-version compatibility tables (which TFM, which Visio, which PowerShell host):
 
-- [VisioAutomation NuGet version compatibility](https://saveenr.gitbook.io/visioautomation/version-compatibility)
+- [VisioAutomation NuGet version compatibility](https://saveenr.gitbook.io/visioautomation/reference/version-compatibility)
 - [Visio PowerShell version compatibility](https://saveenr.gitbook.io/visiopowershell/developer-info/version-compatibility)
 
 ## Contributing

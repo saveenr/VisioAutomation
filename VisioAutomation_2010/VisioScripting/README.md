@@ -17,7 +17,7 @@ client.Text.SetText(TargetShapes.Auto, "Hello");
 
 ## Public-API contract
 
-The hybrid public-API contract from [`docs/decisions/visioscripting-public-api.md`](../../docs/decisions/visioscripting-public-api.md) is the source of truth for what's public-stable vs internal-mutable. User-facing reference docs are on the gitbook at <https://saveenr.gitbook.io/visioautomation/visio-scripting>.
+The hybrid public-API contract from [`docs/decisions/visioscripting-public-api.md`](../../docs/decisions/visioscripting-public-api.md) is the source of truth for what's public-stable vs internal-mutable. User-facing reference docs are on the gitbook at <https://saveenr.gitbook.io/visioautomation/visioscripting/visio-scripting>.
 
 ## Public-stable types
 
