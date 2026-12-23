@@ -25,22 +25,24 @@ namespace VisioPowerShell.Commands
         {
             get
             {
-                // if a scripting client is not available create one and cache it
-                // for the lifetime of this cmdlet
+                // The first cmdlet creates the client; later cmdlets share it
 
-                var ctx = new VisioPsClientContext(this);
-                VisioCmdlet._client = VisioCmdlet._client ?? new VisioScripting.Client(null,ctx);
-                return VisioCmdlet._client;
+                if (VisioCmdlet._client == null)
+                {
+                    VisioCmdlet._client = new VisioScripting.Client(null, new VisioPsClientContext(this));
+                }
 
-                // Must always setup the client output
-                // if we try to do this only once per new client then we'll
-                // get this message:
+                // Must always setup the client output. If we do this only once per new client,
+                // messages keep going to the first cmdlet, which has finished: they ignore the
+                // running cmdlet's -Verbose and -WarningAction (#315), and writing objects fails with
                 //
                 //    "The WriteObject and WriteError methods cannot be
                 //     called from outside the overrides of the BeginProcessing
                 //     ProcessRecord, and EndProcessing methods, and only
                 //     from that same thread."
 
+                ((VisioPsClientContext)VisioCmdlet._client.ClientContext).SetCurrentCmdlet(this);
+                return VisioCmdlet._client;
             }
         }
 

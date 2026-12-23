@@ -18,9 +18,14 @@ namespace VisioScripting.Commands
         {
             get
             {
-                var cmdtarget = this._client.GetCommandTarget(CommandTargetFlags.RequireApplication);
+                var app = this._client.Application.GetApplication();
 
-                var app = cmdtarget.Application;
+                // if there's no application there can't be an active document
+                if (app == null)
+                {
+                    this._client.Output.WriteVerbose("HasActiveDocument: No Visio Application");
+                    return false;
+                }
 
                 // if there's no active document, then there can't be an active document
                 if (app.ActiveDocument == null)

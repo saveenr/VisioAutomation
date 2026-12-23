@@ -157,11 +157,14 @@ namespace VisioScripting.Commands
             {
                 var src_page = targetpage.Page;
                 var doc = src_page.Document;
-                var pages = doc.Pages;
-                var new_page = pages.Add();
                 var app = doc.Application;
 
-                var win = app.ActiveWindow;
+                // PageHelper.Duplicate copies from the active window, so show the source page first.
+                // Do it before adding the new page: if it fails, no empty page is left behind.
+                var win = this._show_page(app, src_page);
+
+                var pages = doc.Pages;
+                var new_page = pages.Add();
                 win.Page = src_page;
                 VisioAutomation.Pages.PageHelper.Duplicate(src_page, new_page);
                 win.Page = new_page;
@@ -183,11 +186,54 @@ namespace VisioScripting.Commands
                 throw new VisioAutomation.Exceptions.VisioOperationException("dest doc is same as pages src doc");
             }
 
-            var dest_pages = dest_doc.Pages;
-            var dest_page = dest_pages.Add();
-            VisioAutomation.Pages.PageHelper.Duplicate(targetpage.Page, dest_page);
+            var src_page = targetpage.Page;
+            var app = src_page.Application;
 
-            return dest_page;
+            // PageHelper.Duplicate copies from the active window, so show the source page first.
+            // Do it before adding the new page: if it fails, no empty page is left behind.
+            var old_window = app.ActiveWindow;
+            var src_window = this._activate_document_window(app, src_page.Document);
+            var old_src_page = src_window.PageAsObj;
+
+            try
+            {
+                src_window.Page = src_page;
+
+                var dest_pages = dest_doc.Pages;
+                var dest_page = dest_pages.Add();
+                VisioAutomation.Pages.PageHelper.Duplicate(src_page, dest_page);
+                return dest_page;
+            }
+            finally
+            {
+                // the copy goes to another document, so leave the user where they were
+                if (old_src_page != null)
+                {
+                    src_window.Page = old_src_page;
+                }
+
+                if (old_window != null && old_window != src_window)
+                {
+                    old_window.Activate();
+                }
+            }
+        }
+
+        private IVisio.Window _show_page(IVisio.Application app, IVisio.Page page)
+        {
+            var window = this._activate_document_window(app, page.Document);
+            window.Page = page;
+            return window;
+        }
+
+        private IVisio.Window _activate_document_window(IVisio.Application app, IVisio.Document doc)
+        {
+            if (app.ActiveDocument != doc)
+            {
+                this._client.Document.ActivateDocument(doc);
+            }
+
+            return app.ActiveWindow;
         }
 
         public Models.PageOrientation GetPageOrientation( TargetPage targetpage )
