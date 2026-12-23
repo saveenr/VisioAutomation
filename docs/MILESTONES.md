@@ -22,7 +22,7 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 - **Latest releases:** NuGet 5.0.0 and Visio PowerShell 5.1.0, both on 2026-11-20. NuGet and module version numbers stay divergent ([`futures/releases.md`](futures/releases.md)).
 - **Merged but not released:** the directed graph XML additions ([#299](https://github.com/saveenr/VisioAutomation/issues/299), [#301](https://github.com/saveenr/VisioAutomation/issues/301), [#303](https://github.com/saveenr/VisioAutomation/issues/303)), the `client.Model` improvements ([#223](https://github.com/saveenr/VisioAutomation/issues/223)) and two module changes ([#283](https://github.com/saveenr/VisioAutomation/issues/283), [#290](https://github.com/saveenr/VisioAutomation/issues/290)). See the `[Unreleased]` changelog sections.
 - **Milestone B (modernization unlock) landed early,** on 2026-11-01 ([#171](https://github.com/saveenr/VisioAutomation/issues/171), [#174](https://github.com/saveenr/VisioAutomation/issues/174)).
-- **Open issues:** 38 once #172 is closed: 20 in CY27Q1, 12 in CY27Q2 and 6 with no milestone.
+- **Open issues:** 39 once #291 and #293 to #295 are closed: 16 in CY27Q1, 12 in CY27Q2 and 11 with no milestone, including the five cmdlet bugs the new tests found ([#314](https://github.com/saveenr/VisioAutomation/issues/314) to [#318](https://github.com/saveenr/VisioAutomation/issues/318)).
 
 ---
 
@@ -40,7 +40,7 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 
 **Moved to 2027:** [#162](https://github.com/saveenr/VisioAutomation/issues/162) and [#164](https://github.com/saveenr/VisioAutomation/issues/164) to CY27Q1, [#133](https://github.com/saveenr/VisioAutomation/issues/133) to CY27Q2 (all 2026-12-22); [#157](https://github.com/saveenr/VisioAutomation/issues/157) to CY27Q1 (2026-11-20).
 
-### CY26Q4 &mdash; October&ndash;December 2026 *(current; no open items)*
+### CY26Q4 &mdash; October&ndash;December 2026 *(current)*
 [GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/1) &mdash; due 2026-12-31 &mdash; the unfinished items moved out.
 
 **Theme:** Improve the current line as much as possible before the end of the year: docs, testing, and settling the public Models and facade API before more docs are written against it.
@@ -52,7 +52,9 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 | Unreleased (`next`) docs variant, and the docs for the 5.0.0 / 5.1.0 changes | E | [#238](https://github.com/saveenr/VisioAutomation/issues/238), [#267](https://github.com/saveenr/VisioAutomation/issues/267) |
 | Doc samples: compile-only checking is sufficient ([`decisions/doc-sample-checking.md`](decisions/doc-sample-checking.md)) | E | [#155](https://github.com/saveenr/VisioAutomation/issues/155) |
 | Throw tests no longer depend on test order | F | [#190](https://github.com/saveenr/VisioAutomation/issues/190) |
-| Cmdlet-binding tests for removers and cell setters; the rest is in CY27Q1 as #293 to #295 | F | [#263](https://github.com/saveenr/VisioAutomation/issues/263) |
+| Cmdlet-binding tests for removers and cell setters | F | [#263](https://github.com/saveenr/VisioAutomation/issues/263) |
+| Cmdlet-binding tests for shape, page, application and document operations, plus `LockCommands` and `LayerCommands` tests (pulled in from CY27Q1) | F | [#293](https://github.com/saveenr/VisioAutomation/issues/293), [#294](https://github.com/saveenr/VisioAutomation/issues/294), [#295](https://github.com/saveenr/VisioAutomation/issues/295) |
+| Docs: `New-VisioShapeCells` / `New-VisioPageCells` `-Count` return one list (docs fix; behavior unchanged; pulled in from CY27Q1) | D | [#291](https://github.com/saveenr/VisioAutomation/issues/291) |
 | `Format-VisioWindow` can set the window rectangle without a zoom (unreleased) | D | [#290](https://github.com/saveenr/VisioAutomation/issues/290) |
 | Directed graph XML: per-edge master and stencil, document-level styling, more hyperlink attributes (unreleased) | I | [#299](https://github.com/saveenr/VisioAutomation/issues/299), [#301](https://github.com/saveenr/VisioAutomation/issues/301), [#303](https://github.com/saveenr/VisioAutomation/issues/303) |
 | Automated check of the PowerShell cmdlet docs (`scripts/Test-CmdletDocs.ps1`) | E | [#172](https://github.com/saveenr/VisioAutomation/issues/172) |
@@ -60,7 +62,7 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 **Moved to 2027 on 2026-12-22:** [#163](https://github.com/saveenr/VisioAutomation/issues/163), [#183](https://github.com/saveenr/VisioAutomation/issues/183), [#223](https://github.com/saveenr/VisioAutomation/issues/223) to CY27Q1; [#236](https://github.com/saveenr/VisioAutomation/issues/236), [#300](https://github.com/saveenr/VisioAutomation/issues/300), [#302](https://github.com/saveenr/VisioAutomation/issues/302), [#304](https://github.com/saveenr/VisioAutomation/issues/304) to CY27Q2. The new logo ([#196](https://github.com/saveenr/VisioAutomation/issues/196)) was planned here but never had a GitHub milestone; it is now unscheduled (see "Beyond CY27Q2").
 
 ### CY27Q1 &mdash; January&ndash;March 2027
-[GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/4) &mdash; due 2027-03-31 &mdash; 4 closed early, 20 open on GitHub. This is a large quarter; expect some items to slip to CY27Q2.
+[GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/4) &mdash; due 2027-03-31 &mdash; 4 closed early, 16 open on GitHub. This is a large quarter; expect some items to slip to CY27Q2.
 
 **Theme:** The modernization unlock is done ([#171](https://github.com/saveenr/VisioAutomation/issues/171) and [#174](https://github.com/saveenr/VisioAutomation/issues/174) shipped 2026-11-01). What remains is spike and audit work, the cmdlet-ergonomics follow-through that slipped from CY26Q3 (the `PSCmdlet` question), and the identity transition.
 
@@ -70,7 +72,7 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 | Audit: identify Visio-2010-only paths in the codebase | G | [#159](https://github.com/saveenr/VisioAutomation/issues/159) |
 | Decide which .NET and PowerShell versions the next module line supports (net10 vs net11, keep Windows PowerShell 5.1?); shapes the rest of #175. From the PowerShell 7 experiment ([`futures/powershell7-experiment.md`](futures/powershell7-experiment.md)) | C | [#279](https://github.com/saveenr/VisioAutomation/issues/279) |
 | ~~Stop copying a stand-in `System.Management.Automation.dll` into the module folder~~ Done 2026-11-21 in [PR #285](https://github.com/saveenr/VisioAutomation/pull/285); an independent review found two low-severity compatibility cases (scripts that load the file by path, builds that compiled against it) and kept the change, with a migration note in the changelog ([PR #287](https://github.com/saveenr/VisioAutomation/pull/287), review on [#286](https://github.com/saveenr/VisioAutomation/issues/286)) | C | [#283](https://github.com/saveenr/VisioAutomation/issues/283) |
-| `VisioScripting` dead-method removal (re-verify zero callers first; per [#184](https://github.com/saveenr/VisioAutomation/issues/184), mark `[Obsolete]` one minor release before deleting) | B | [#183](https://github.com/saveenr/VisioAutomation/issues/183) (moved from CY26Q4) |
+| `VisioScripting` methods with no callers: decide which, if any, to deprecate or remove (undecided as of 2026-12-22; some may stay for good, so nothing is marked `[Obsolete]`) | B | [#183](https://github.com/saveenr/VisioAutomation/issues/183) (moved from CY26Q4) |
 | `client.Model` draw methods, safe improvements: argument checks, verbose logging, per-column and per-row table sizes (implemented 2026-12-22, unreleased) | I | [#223](https://github.com/saveenr/VisioAutomation/issues/223) (moved from CY26Q4) |
 | `Connect-VisioShape` pipeline parameter set (see the note below) | D | [#163](https://github.com/saveenr/VisioAutomation/issues/163) (moved from CY26Q4) |
 | `PSCmdlet` investigation | D | [#164](https://github.com/saveenr/VisioAutomation/issues/164) (moved from CY26Q3) |
@@ -81,10 +83,6 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 | Phase 5b: in-repo URL rewrite (single commit after #146 + #147 land) | A | (no issue; one-shot commit) |
 | Retire unused `VisioAutomation` PSGallery co-owner account | A | [#148](https://github.com/saveenr/VisioAutomation/issues/148) (moved from CY26Q4) |
 | Open NuGet support case to declassify the `saveenr` account | A | [#179](https://github.com/saveenr/VisioAutomation/issues/179) (moved from CY26Q4) |
-| Cmdlet-binding tests: shape operations (`Copy`, `Split`, `Join`, `Test`, `Measure`, `New-VisioContainer`, `Set-VisioText`) | F | [#293](https://github.com/saveenr/VisioAutomation/issues/293) |
-| Cmdlet-binding tests: page operations (`Copy`, `Export`, `Measure`, `Select`) | F | [#294](https://github.com/saveenr/VisioAutomation/issues/294) |
-| Cmdlet-binding tests: application and document lifecycle (13 cmdlets), plus `LockCommands` and `LayerCommands` tests | F | [#295](https://github.com/saveenr/VisioAutomation/issues/295) |
-| `New-VisioShapeCells` / `New-VisioPageCells` `-Count` return one `List`, not an array as documented (docs fix is the safe option) | D | [#291](https://github.com/saveenr/VisioAutomation/issues/291) |
 | Decide `ContainerLayout` (draws plain rectangles; the `ContainerMaster` option is never read) | I | [#221](https://github.com/saveenr/VisioAutomation/issues/221) (moved from CY26Q4 on 2026-11-21) |
 | Draw a single directed graph onto the current page; `Out-VisioApplication` takes one graph layout | I | [#198](https://github.com/saveenr/VisioAutomation/issues/198), [#199](https://github.com/saveenr/VisioAutomation/issues/199) (moved from CY26Q4 on 2026-11-21) |
 

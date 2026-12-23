@@ -15,7 +15,8 @@ One file per VisioScripting subsystem under test:
 | Page operations | `PageTests.cs` |
 | Shape arrangement | `ArrangeTests.cs`, `GroupTests.cs`, `SelectionTests.cs` |
 | Connections | `ConnectTests.cs`, `ConnectionPointTests.cs` |
-| Shape attributes | `ControlTests.cs`, `CustomPropTests.cs`, `HyperlinkTests.cs` |
+| Shape attributes | `ControlTests.cs`, `CustomPropTests.cs`, `HyperlinkTests.cs`, `LockTests.cs` |
+| Layers | `LayerTests.cs` |
 | Text | `ShapeTextTests.cs` |
 | ShapeSheet | `ShapeSheetTests.cs` |
 | Drop / draw | `DrawManualShapesTests.cs`, `DropContainerTests.cs`, `DropMasterTests.cs` |
