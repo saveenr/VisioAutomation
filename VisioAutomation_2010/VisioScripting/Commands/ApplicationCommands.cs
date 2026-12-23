@@ -46,9 +46,8 @@ namespace VisioScripting.Commands
 
         public void CloseApplication()
         {
-            var cmdtarget = this._client.GetCommandTarget(CommandTargetFlags.RequireApplication);
-
-            var app = cmdtarget.Application;
+            // having no application is only worth a warning here, so do not require one
+            var app = this._app;
 
             if (app == null)
             {
@@ -126,10 +125,8 @@ namespace VisioScripting.Commands
 
         public void MoveWindowToFront()
         {
-            var cmdtarget = this._client.GetCommandTarget(CommandTargetFlags.RequireApplication);
-
-
-            var app = cmdtarget.Application;
+            // with no application there is no window to move, so do not require one
+            var app = this._app;
 
             if (app == null)
             {

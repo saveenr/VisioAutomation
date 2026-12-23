@@ -61,6 +61,32 @@ namespace VTest.PowerShell
         }
 
         [MUT.TestMethod]
+        public void CopyVisioPage_ToDocument_SourceDocumentNotActive_CopiesAndKeepsTheActiveDocument()
+        {
+            // the new document is the active one, and the source page is not its document's active page (#316)
+            var results = PageOperationCmdletBindingTests.Session.RunInNewDocument<string>(
+                CmdletScriptExtensions.Rect("$a", 0, 0) + CmdletScriptExtensions.Rect("$b", 3, 0) +
+                "$p = Get-VisioPage -ActivePage; $blank = New-VisioPage; Select-VisioPage $blank; $other = New-VisioDocument; " +
+                "try { $q = Copy-VisioPage -Page $p -ToDocument $other; " +
+                "$active = (Get-VisioDocument -ActiveDocument).Name -eq $other.Name; Select-VisioDocument $doc; " +
+                "\"$($other.Pages.Count)|$($q.Shapes.Count)|$($doc.Pages.Count)|$active|$((Get-VisioPage -ActivePage).ID -eq $blank.ID)\" } " +
+                "finally { Close-VisioDocument -Document $other }");
+            MUT.Assert.AreEqual("2|2|2|True|True", results.Single());
+        }
+
+        [MUT.TestMethod]
+        public void CopyVisioPage_PageOfAnInactiveDocument_DuplicatesItThereAndMakesItActive()
+        {
+            var results = PageOperationCmdletBindingTests.Session.RunInNewDocument<string>(
+                CmdletScriptExtensions.Rect("$a", 0, 0) + CmdletScriptExtensions.Rect("$b", 3, 0) +
+                "$p = Get-VisioPage -ActivePage; $other = New-VisioDocument; " +
+                "try { $q = Copy-VisioPage -Page $p; $now = Get-VisioPage -ActivePage; " +
+                "\"$($doc.Pages.Count)|$($q.Shapes.Count)|$($other.Pages.Count)|$($now.Document.Name -eq $doc.Name -and $now.ID -eq $q.ID)\" } " +
+                "finally { Close-VisioDocument -Document $other }");
+            MUT.Assert.AreEqual("2|2|1|True", results.Single());
+        }
+
+        [MUT.TestMethod]
         public void CopyVisioPage_ToItsOwnDocument_Fails()
         {
             var ex = PageOperationCmdletBindingTests.Session.ExpectFailureInNewDocument("Copy-VisioPage -ToDocument $doc");

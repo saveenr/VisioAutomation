@@ -46,13 +46,56 @@ namespace VTest.PowerShell
         }
 
         [MUT.TestMethod]
-        public void CloseVisioApplication_NothingRunning_DoesNotFail()
+        public void CloseVisioApplication_NothingRunning_WritesAWarning()
         {
-            // It writes a warning, which is not checked: the shared client sends messages to the first cmdlet
-            // that ran in the process, so -WarningVariable and -WarningAction on this call have no effect (#315).
-            var results = ApplicationDocumentCmdletBindingTests.Session.InvokeScriptStrict<bool>(
-                NoApplication + "Close-VisioApplication; Test-VisioApplication");
+            var results = ApplicationDocumentCmdletBindingTests.Session.InvokeScriptStrict<string>(
+                NoApplication + "Close-VisioApplication -WarningVariable w -WarningAction SilentlyContinue; " +
+                "\"$(@($w).Count)|$($w[0])|$(Test-VisioApplication)\"");
+            MUT.Assert.AreEqual("1|There is no Visio Application to stop|False", results.Single());
+        }
+
+        // -- Messages from the client all cmdlets share follow the running cmdlet (#315) --
+
+        [MUT.TestMethod]
+        public void Verbose_AfterOtherCmdletsRan_FollowsTheRunningCmdlet()
+        {
+            // $quiet runs after a verbose cmdlet and $loud after a quiet one, so neither can pass by
+            // inheriting the settings of the cmdlet before it
+            var results = ApplicationDocumentCmdletBindingTests.Session.RunInNewDocument<string>(
+                "$first = @(Test-VisioDocument -Verbose 4>&1).Count; $quiet = @(Test-VisioDocument 4>&1).Count; " +
+                "$loud = @(Test-VisioDocument -Verbose 4>&1).Count; \"$($first -gt 1)|$quiet|$($loud -gt 1)\"");
+            MUT.Assert.AreEqual("True|1|True", results.Single());
+        }
+
+        [MUT.TestMethod]
+        public void Verbose_OnOneCmdletInAPipeline_DoesNotAffectTheOther()
+        {
+            var results = ApplicationDocumentCmdletBindingTests.Session.RunInNewDocument<string>(
+                CmdletScriptExtensions.Rect("$a", 0, 0) + CmdletScriptExtensions.Rect("$b", 3, 0) +
+                "$loud = @(Get-VisioShape -Verbose 4>&1 | ForEach-Object { Test-VisioDocument | Out-Null; $_ } | " +
+                "Where-Object { $_ -is [System.Management.Automation.VerboseRecord] }).Count; " +
+                "$quiet = @(Get-VisioShape | ForEach-Object { Test-VisioDocument -Verbose 4>&1 | Out-Null; $_ }).Count; " +
+                "\"$($loud -gt 0)|$quiet\"");
+            MUT.Assert.AreEqual("True|2", results.Single());
+        }
+
+        // -- With no application attached (#318) --
+
+        [MUT.TestMethod]
+        public void TestVisioDocument_NoApplication_ReturnsFalse()
+        {
+            var results = ApplicationDocumentCmdletBindingTests.Session.InvokeScriptStrict<bool>(NoApplication + "Test-VisioDocument");
             MUT.Assert.IsFalse(results.Single());
+        }
+
+        [MUT.DataTestMethod]
+        [MUT.DataRow("Undo-VisioApplication")]
+        [MUT.DataRow("Redo-VisioApplication")]
+        public void UndoAndRedoVisioApplication_NoApplication_SayThereIsNoApplication(string cmdlet)
+        {
+            var results = ApplicationDocumentCmdletBindingTests.Session.InvokeScriptStrict<string>(
+                NoApplication + "try { " + cmdlet + "; 'no error' } catch { $_.Exception.Message }");
+            MUT.StringAssert.Contains(results.Single(), "No Visio Application available");
         }
 
         // -- Undo-VisioApplication and Redo-VisioApplication --

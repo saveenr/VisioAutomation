@@ -4,9 +4,16 @@ namespace VisioPowerShell
 {
     public class VisioPsClientContext : VisioScripting.ClientContext
     {
-        private readonly SMA.Cmdlet _cmdlet;
-        
+        private SMA.Cmdlet _cmdlet;
+
         public VisioPsClientContext(SMA.Cmdlet cmdlet)
+        {
+            this._cmdlet = cmdlet;
+        }
+
+        // All cmdlets share one client, and so one context. Each cmdlet makes itself the current one before it
+        // uses the client, so messages follow that cmdlet's -Verbose, -WarningAction and so on.
+        internal void SetCurrentCmdlet(SMA.Cmdlet cmdlet)
         {
             this._cmdlet = cmdlet;
         }
