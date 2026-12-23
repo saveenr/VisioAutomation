@@ -102,9 +102,8 @@ The first group of the third slice ([#263](https://github.com/saveenr/VisioAutom
 
 #### Shape, page, application and document operations
 
-The rest of the third slice: `ShapeOperationCmdletBindingTests` ([#293](https://github.com/saveenr/VisioAutomation/issues/293)), `PageOperationCmdletBindingTests` ([#294](https://github.com/saveenr/VisioAutomation/issues/294)) and `ApplicationDocumentCmdletBindingTests` ([#295](https://github.com/saveenr/VisioAutomation/issues/295)). Same pattern, with three things to know:
+The rest of the third slice: `ShapeOperationCmdletBindingTests` ([#293](https://github.com/saveenr/VisioAutomation/issues/293)), `PageOperationCmdletBindingTests` ([#294](https://github.com/saveenr/VisioAutomation/issues/294)) and `ApplicationDocumentCmdletBindingTests` ([#295](https://github.com/saveenr/VisioAutomation/issues/295)). Same pattern, with two things to know:
 
-- `Copy-`, `Join-`, `Export-` and `Format-VisioShape` add their `-Shape` to the current selection ([#314](https://github.com/saveenr/VisioAutomation/issues/314)), and drawing a shape selects it. Run `Select-VisioShape SelectNone` first.
 - A test that needs "no application" starts with the `NoApplication` script, which closes whatever is attached. The next `New-VisioDocument` starts a new Visio, so nothing is left running and test order does not matter.
 - Files go in a `TempFolder`, which deletes itself.
 

@@ -261,10 +261,30 @@ namespace VisioScripting.Commands
             return doc;
         }
 
+        // Opens an unsaved copy: a new drawing based on the file. The file itself is never changed.
         public IVisio.Document OpenDocument(string filename)
         {
             var cmdtarget = this._client.GetCommandTarget(CommandTargetFlags.RequireApplication);
+            string abs_filename = this._get_existing_file(filename);
 
+            var documents = cmdtarget.Application.Documents;
+            var doc = documents.Add(abs_filename);
+            return doc;
+        }
+
+        // Opens the file itself, so saving the document changes the file.
+        public IVisio.Document OpenOriginalDocument(string filename)
+        {
+            var cmdtarget = this._client.GetCommandTarget(CommandTargetFlags.RequireApplication);
+            string abs_filename = this._get_existing_file(filename);
+
+            var documents = cmdtarget.Application.Documents;
+            var doc = documents.Open(abs_filename);
+            return doc;
+        }
+
+        private string _get_existing_file(string filename)
+        {
             if (filename == null)
             {
                 throw new System.ArgumentNullException(nameof(filename));
@@ -282,13 +302,11 @@ namespace VisioScripting.Commands
 
             if (!System.IO.File.Exists(abs_filename))
             {
-                string msg = string.Format("File \"{0}\"does not exist", abs_filename);
+                string msg = string.Format("File \"{0}\" does not exist", abs_filename);
                 throw new System.ArgumentException(msg, nameof(filename));
             }
 
-            var documents = cmdtarget.Application.Documents;
-            var doc = documents.Add(filename);
-            return doc;
+            return abs_filename;
         }
 
         public IVisio.Document GetDocumentWithName(string name)
