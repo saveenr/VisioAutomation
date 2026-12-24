@@ -108,7 +108,7 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 | `client.Model` draw methods, breaking and behavior-changing cleanup: page sizing, zoom, return values, removing the old names (split from #223 on 2026-12-22) | I | [#310](https://github.com/saveenr/VisioAutomation/issues/310) |
 
 ### CY27Q3 &mdash; July&ndash;September 2027
-[GitHub milestones](https://github.com/saveenr/VisioAutomation/milestones) &mdash; due 2027-09-30 &mdash; 6 open.
+[GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/6) &mdash; due 2027-09-30 &mdash; 6 open.
 
 **Theme:** New features after the major release: cmdlets, directed graph XML, and the Visio-PIAs repo decision.
 
