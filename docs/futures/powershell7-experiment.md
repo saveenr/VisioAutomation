@@ -1,6 +1,6 @@
 # Findings: moving the Visio PowerShell module to PowerShell 7
 
-Experiment [#277](https://github.com/saveenr/VisioAutomation/issues/277), run 2026-11-20 on a local branch (`experiment/powershell7`, never pushed). This note is the deliverable; the experiment code is throwaway. It feeds the spike [#249](https://github.com/saveenr/VisioAutomation/issues/249) and the migration [#175](https://github.com/saveenr/VisioAutomation/issues/175).
+Experiment [#277](https://github.com/saveenr/VisioAutomation/issues/277), run 2026-11-20 on a local branch, since pushed to GitHub as [`experiment/powershell7`](https://github.com/saveenr/VisioAutomation/tree/experiment/powershell7) for backup. This note is the deliverable; the experiment code is throwaway. It feeds the spike [#249](https://github.com/saveenr/VisioAutomation/issues/249) and the migration [#175](https://github.com/saveenr/VisioAutomation/issues/175).
 
 **Setup:** Windows 11, PowerShell 7.6.10 (installed; .NET 10.0.15), PowerShell 7.7.0 (portable zip, hash checked; .NET 11.0.0), Windows PowerShell 5.1.26100, .NET SDKs 10.0.404 and 11.0.100, live Visio Professional. Module 5.1.0 source. The first pass used 7.6.10 only; 7.7.0 and the `net11` build were added the same day after 7.7.0 turned out to be out (the first version of this note wrongly said PowerShell 7 runs on .NET 10).
 
@@ -74,4 +74,4 @@ All in project files; none in C# source.
 
 ## Reproducing
 
-The experiment branch is local only. Its changes were the four csproj edits and the one `Directory.Packages.props` line above (plus `global.json` set to SDK 11.0.100 for the `net11` build); applying them to a clean checkout and running `dotnet build VisioAutomation_2010\VisioPowerShell\VisioPowerShell.csproj -t:Restore,Build` reproduces the module in `VisioPowerShell\bin\Debug` for whichever target the csprojs name. PowerShell 7.7.0 was run from the official portable zip (`PowerShell-7.7.0-win-x64.zip`, SHA256 checked against the release's `hashes.sha256`), side by side with the installed 7.6.
+The experiment branch is on GitHub as [`experiment/powershell7`](https://github.com/saveenr/VisioAutomation/tree/experiment/powershell7) (a backup, not for merging). Its changes were the four csproj edits and the one `Directory.Packages.props` line above (plus `global.json` set to SDK 11.0.100 for the `net11` build); applying them to a clean checkout and running `dotnet build VisioAutomation_2010\VisioPowerShell\VisioPowerShell.csproj -t:Restore,Build` reproduces the module in `VisioPowerShell\bin\Debug` for whichever target the csprojs name. PowerShell 7.7.0 was run from the official portable zip (`PowerShell-7.7.0-win-x64.zip`, SHA256 checked against the release's `hashes.sha256`), side by side with the installed 7.6.

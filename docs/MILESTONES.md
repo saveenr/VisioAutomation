@@ -22,7 +22,8 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 - **Latest releases:** NuGet 5.1.0 and Visio PowerShell 5.2.0, both on 2026-12-22. NuGet and module version numbers stay divergent ([`futures/releases.md`](futures/releases.md)).
 - **Merged but not released:** nothing. The 2026-12-22 releases include everything merged since 2026-11-20; see the 5.1.0 section of [`NuGet/CHANGELOG.md`](../NuGet/CHANGELOG.md) and the 5.2.0 section of the [module changelog](../VisioAutomation_2010/VisioPowerShell/CHANGELOG.md).
 - **Milestone B (modernization unlock) landed early,** on 2026-11-01 ([#171](https://github.com/saveenr/VisioAutomation/issues/171), [#174](https://github.com/saveenr/VisioAutomation/issues/174)).
-- **Open issues:** 34: 16 in CY27Q1, 12 in CY27Q2 and 6 with no milestone.
+- **2027 plan rearranged on 2026-12-23:** lower-priority work moved out of CY27Q1 and CY27Q2, and CY27Q3 was added.
+- **Open issues:** 34: 12 in CY27Q1, 5 in CY27Q2, 6 in CY27Q3 and 11 with no milestone.
 
 ---
 
@@ -60,39 +61,43 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 | Bugs found by the new cmdlet tests: `-Shape` and the current selection, `-Verbose` and warning options, `Copy-VisioPage` across documents, `Open-VisioDocument -Original` and relative paths, errors with no Visio attached; shipped in NuGet 5.1.0 and module 5.2.0 | D | [#314](https://github.com/saveenr/VisioAutomation/issues/314), [#315](https://github.com/saveenr/VisioAutomation/issues/315), [#316](https://github.com/saveenr/VisioAutomation/issues/316), [#317](https://github.com/saveenr/VisioAutomation/issues/317), [#318](https://github.com/saveenr/VisioAutomation/issues/318) |
 | Automated check of the PowerShell cmdlet docs (`scripts/Test-CmdletDocs.ps1`) | E | [#172](https://github.com/saveenr/VisioAutomation/issues/172) |
 
-**Moved to 2027 on 2026-12-22:** [#163](https://github.com/saveenr/VisioAutomation/issues/163), [#183](https://github.com/saveenr/VisioAutomation/issues/183), [#223](https://github.com/saveenr/VisioAutomation/issues/223) to CY27Q1; [#236](https://github.com/saveenr/VisioAutomation/issues/236), [#300](https://github.com/saveenr/VisioAutomation/issues/300), [#302](https://github.com/saveenr/VisioAutomation/issues/302), [#304](https://github.com/saveenr/VisioAutomation/issues/304) to CY27Q2. The new logo ([#196](https://github.com/saveenr/VisioAutomation/issues/196)) was planned here but never had a GitHub milestone; it is now unscheduled (see "Beyond CY27Q2").
+**Moved to 2027 on 2026-12-22:** [#163](https://github.com/saveenr/VisioAutomation/issues/163), [#183](https://github.com/saveenr/VisioAutomation/issues/183), [#223](https://github.com/saveenr/VisioAutomation/issues/223) to CY27Q1; [#236](https://github.com/saveenr/VisioAutomation/issues/236), [#300](https://github.com/saveenr/VisioAutomation/issues/300), [#302](https://github.com/saveenr/VisioAutomation/issues/302), [#304](https://github.com/saveenr/VisioAutomation/issues/304) to CY27Q2. The new logo ([#196](https://github.com/saveenr/VisioAutomation/issues/196)) was planned here but never had a GitHub milestone; it is now unscheduled (see "Beyond CY27Q3").
 
 ### CY27Q1 &mdash; January&ndash;March 2027
-[GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/4) &mdash; due 2027-03-31 &mdash; 4 closed early, 16 open on GitHub. This is a large quarter; expect some items to slip to CY27Q2.
+[GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/4) &mdash; due 2027-03-31 &mdash; 4 closed early, 12 open on GitHub, 4 of them owner account tasks.
 
-**Theme:** The modernization unlock is done ([#171](https://github.com/saveenr/VisioAutomation/issues/171) and [#174](https://github.com/saveenr/VisioAutomation/issues/174) shipped 2026-11-01). What remains is spike and audit work, the cmdlet-ergonomics follow-through that slipped from CY26Q3 (the `PSCmdlet` question), and the identity transition.
+**Theme:** Settle the decisions the CY27Q2 major release depends on, add the non-breaking improvements, and finish the identity transition.
+
+**Order that matters:**
+
+1. [#279](https://github.com/saveenr/VisioAutomation/issues/279) (which .NET and PowerShell versions) comes first, because it shapes [#249](https://github.com/saveenr/VisioAutomation/issues/249) and [#175](https://github.com/saveenr/VisioAutomation/issues/175).
+2. [#183](https://github.com/saveenr/VisioAutomation/issues/183) is decided this quarter. The methods chosen for removal have to ship as `[Obsolete]` in a minor release before the CY27Q2 major release can remove them ([`decisions/visioscripting-public-api.md`](decisions/visioscripting-public-api.md)).
+3. [#157](https://github.com/saveenr/VisioAutomation/issues/157) (docs location) is decided before [#147](https://github.com/saveenr/VisioAutomation/issues/147) (GitBook move), so the docs move only once.
+4. [#146](https://github.com/saveenr/VisioAutomation/issues/146) (repo move) includes updating the nuget.org Trusted Publishing policy, which names the current owner and repo ([`futures/identity.md`](futures/identity.md)).
 
 | Item | Themed milestone | Issue |
 |---|---|---|
-| Spike: does the existing Visio PIA work for COM interop on .NET 11? (time-boxed, throwaway branch; no NetOffice) | C | [#249](https://github.com/saveenr/VisioAutomation/issues/249) |
-| Audit: identify Visio-2010-only paths in the codebase | G | [#159](https://github.com/saveenr/VisioAutomation/issues/159) |
 | Decide which .NET and PowerShell versions the next module line supports (net10 vs net11, keep Windows PowerShell 5.1?); shapes the rest of #175. From the PowerShell 7 experiment ([`futures/powershell7-experiment.md`](futures/powershell7-experiment.md)) | C | [#279](https://github.com/saveenr/VisioAutomation/issues/279) |
-| ~~Stop copying a stand-in `System.Management.Automation.dll` into the module folder~~ Done 2026-11-21 in [PR #285](https://github.com/saveenr/VisioAutomation/pull/285); an independent review found two low-severity compatibility cases (scripts that load the file by path, builds that compiled against it) and kept the change, with a migration note in the changelog ([PR #287](https://github.com/saveenr/VisioAutomation/pull/287), review on [#286](https://github.com/saveenr/VisioAutomation/issues/286)) | C | [#283](https://github.com/saveenr/VisioAutomation/issues/283) |
+| Finish the .NET spike: test what the PowerShell 7 experiment left open (events, selection, window methods, the wider cmdlet set) and build both targets from one checkout. The experiment ([`futures/powershell7-experiment.md`](futures/powershell7-experiment.md)) found that the existing PIA worked in everything it tried and that all 360 tests at the time passed on .NET 11. Time-boxed, throwaway branch; no NetOffice | C | [#249](https://github.com/saveenr/VisioAutomation/issues/249) |
 | `VisioScripting` methods with no callers: decide which, if any, to deprecate or remove (undecided as of 2026-12-22; some may stay for good, so nothing is marked `[Obsolete]`) | B | [#183](https://github.com/saveenr/VisioAutomation/issues/183) (moved from CY26Q4) |
-| `client.Model` draw methods, safe improvements: argument checks, verbose logging, per-column and per-row table sizes (shipped 2026-12-22 in NuGet 5.1.0) | I | [#223](https://github.com/saveenr/VisioAutomation/issues/223) (moved from CY26Q4) |
 | `Connect-VisioShape` pipeline parameter set (see the note below) | D | [#163](https://github.com/saveenr/VisioAutomation/issues/163) (moved from CY26Q4) |
-| `PSCmdlet` investigation | D | [#164](https://github.com/saveenr/VisioAutomation/issues/164) (moved from CY26Q3) |
-| Phase A scoping: PSVA candidate cmdlets | D | [#162](https://github.com/saveenr/VisioAutomation/issues/162) (moved from CY26Q3) |
 | Decide: long-term docs location (gates the docs restructure) | E | [#157](https://github.com/saveenr/VisioAutomation/issues/157) (moved from CY26Q3 on 2026-11-20) |
 | Migrate GitHub repo to SevenPens-owned account | A | [#146](https://github.com/saveenr/VisioAutomation/issues/146) (moved from CY26Q4) |
 | Migrate gitbook spaces to SevenPens-owned hosting | A | [#147](https://github.com/saveenr/VisioAutomation/issues/147) (moved from CY26Q4) |
+| ~~Stop copying a stand-in `System.Management.Automation.dll` into the module folder~~ Done 2026-11-21 in [PR #285](https://github.com/saveenr/VisioAutomation/pull/285); an independent review found two low-severity compatibility cases (scripts that load the file by path, builds that compiled against it) and kept the change, with a migration note in the changelog ([PR #287](https://github.com/saveenr/VisioAutomation/pull/287), review on [#286](https://github.com/saveenr/VisioAutomation/issues/286)) | C | [#283](https://github.com/saveenr/VisioAutomation/issues/283) |
+| `client.Model` draw methods, safe improvements: argument checks, verbose logging, per-column and per-row table sizes (shipped 2026-12-22 in NuGet 5.1.0) | I | [#223](https://github.com/saveenr/VisioAutomation/issues/223) (moved from CY26Q4) |
 | Phase 5b: in-repo URL rewrite (single commit after #146 + #147 land) | A | (no issue; one-shot commit) |
 | Retire unused `VisioAutomation` PSGallery co-owner account | A | [#148](https://github.com/saveenr/VisioAutomation/issues/148) (moved from CY26Q4) |
 | Open NuGet support case to declassify the `saveenr` account | A | [#179](https://github.com/saveenr/VisioAutomation/issues/179) (moved from CY26Q4) |
 | Decide `ContainerLayout` (draws plain rectangles; the `ContainerMaster` option is never read) | I | [#221](https://github.com/saveenr/VisioAutomation/issues/221) (moved from CY26Q4 on 2026-11-21) |
 | Draw a single directed graph onto the current page; `Out-VisioApplication` takes one graph layout | I | [#198](https://github.com/saveenr/VisioAutomation/issues/198), [#199](https://github.com/saveenr/VisioAutomation/issues/199) (moved from CY26Q4 on 2026-11-21) |
 
-**Note on #163.** It was parked behind #164 (`PSCmdlet` versus `Cmdlet`) because its tests failed in the test runspace with `CommandTarget: application does not match doc.application`. That failure looks like the two-Client mismatch from #190, which no longer reproduces (#190 closed 2026-11-20). So #163 may be doable without #164; confirm that first, and if it still needs `ParameterSetName` detection, do it after #164.
+**Note on #163.** It was parked behind #164 (`PSCmdlet` versus `Cmdlet`) because its tests failed in the test runspace with `CommandTarget: application does not match doc.application`. That failure looks like the two-Client mismatch from #190, which no longer reproduces (#190 closed 2026-11-20). So #163 may be doable without #164; confirm that first, and if it still needs `ParameterSetName` detection, bring #164 (unscheduled since 2026-12-23) back into the plan and do it first.
 
 ### CY27Q2 &mdash; April&ndash;June 2027
-[GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/5) &mdash; due 2027-06-30 &mdash; 12 open.
+[GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/5) &mdash; due 2027-06-30 &mdash; 5 open.
 
-**Theme:** Visio baseline and portfolio decisions, informed by the CY27Q1 spike and audit.
+**Theme:** One major release: the modern .NET and PowerShell 7 move together with the breaking API changes, so consumers take one breaking upgrade. It also carries the removals decided in [#183](https://github.com/saveenr/VisioAutomation/issues/183) (CY27Q1), once they have shipped as `[Obsolete]` in a minor release. The .NET version below follows the [#279](https://github.com/saveenr/VisioAutomation/issues/279) decision.
 
 | Item | Themed milestone | Issue |
 |---|---|---|
@@ -100,17 +105,26 @@ This principle drives the semester sequencing below. **2026 (CY26Q2 through CY26
 | Retarget `VSamples`, `VSamples.Docs` and `VPlayground` so the solution builds on the modern .NET line | C | [#280](https://github.com/saveenr/VisioAutomation/issues/280) |
 | Packaging and CI for a modern .NET / PowerShell 7 module (manifest, scripts, workflows, Release builds) | C | [#281](https://github.com/saveenr/VisioAutomation/issues/281) |
 | Replace the obsolete serialization constructor in `AutomationException` (SYSLIB0051; public type, check for breakage) | C | [#282](https://github.com/saveenr/VisioAutomation/issues/282) |
-| Decide: Visio 2013 baseline branding | G | [#160](https://github.com/saveenr/VisioAutomation/issues/160) |
-| Visio 2013 baseline migration implementation (gated on #160) | G | (no issue yet) |
-| Decide: consolidate Visio-PIAs source into this repo | H | [#180](https://github.com/saveenr/VisioAutomation/issues/180) |
-| Directed graph XML format, remaining gaps (parent issue): renderer choice ([#300](https://github.com/saveenr/VisioAutomation/issues/300)) and cells outside `ShapeCells` ([#302](https://github.com/saveenr/VisioAutomation/issues/302)) each need a design decision first; the XSD or attribute table ([#304](https://github.com/saveenr/VisioAutomation/issues/304)) comes last | I | [#236](https://github.com/saveenr/VisioAutomation/issues/236) (all moved from CY26Q4) |
 | `client.Model` draw methods, breaking and behavior-changing cleanup: page sizing, zoom, return values, removing the old names (split from #223 on 2026-12-22) | I | [#310](https://github.com/saveenr/VisioAutomation/issues/310) |
-| Troubleshooting page for the .NET gitbook (waits for real user reports to build on) | E | [#133](https://github.com/saveenr/VisioAutomation/issues/133) (moved from CY26Q3) |
 
-### Beyond CY27Q2
+### CY27Q3 &mdash; July&ndash;September 2027
+[GitHub milestone](https://github.com/saveenr/VisioAutomation/milestone/6) &mdash; due 2027-09-30 &mdash; 6 open.
+
+**Theme:** New features after the major release: cmdlets, directed graph XML, and the Visio-PIAs repo decision.
+
+| Item | Themed milestone | Issue |
+|---|---|---|
+| Phase A scoping: PSVA candidate cmdlets | D | [#162](https://github.com/saveenr/VisioAutomation/issues/162) (moved from CY26Q3) |
+| Directed graph XML format, remaining gaps (parent issue): renderer choice ([#300](https://github.com/saveenr/VisioAutomation/issues/300)) and cells outside `ShapeCells` ([#302](https://github.com/saveenr/VisioAutomation/issues/302)) each need a design decision first; the XSD or attribute table ([#304](https://github.com/saveenr/VisioAutomation/issues/304)) comes last | I | [#236](https://github.com/saveenr/VisioAutomation/issues/236) (all moved from CY26Q4) |
+| Decide: consolidate Visio-PIAs source into this repo | H | [#180](https://github.com/saveenr/VisioAutomation/issues/180) |
+
+### Beyond CY27Q3
 
 Items pending but not yet semester-assigned:
-- **Experiments** (outside the plan; they happen only if something forces them or there is spare capacity): ShapeSheet query ergonomics, LINQ and other shapes ([#170](https://github.com/saveenr/VisioAutomation/issues/170), still milestoned CY27Q1 on GitHub), research into other layout algorithms beyond our own and MSAGL ([#251](https://github.com/saveenr/VisioAutomation/issues/251), no milestone), whether MCP support is worth adding ([#255](https://github.com/saveenr/VisioAutomation/issues/255), no milestone), whether single-file `.cs` apps (`dotnet run file.cs`) could carry the doc samples ([#250](https://github.com/saveenr/VisioAutomation/issues/250), no milestone; a 2026-11-20 probe showed it works with limits, so it is parked for a later experiment), and the NetOffice investigation below.
+- **Visio 2013 baseline** (unscheduled 2026-12-23): the audit of Visio-2010-only paths ([#159](https://github.com/saveenr/VisioAutomation/issues/159)), the branding decision ([#160](https://github.com/saveenr/VisioAutomation/issues/160)) and the migration itself (no issue yet). It would reduce the audience, and nothing planned depends on it.
+- **`PSCmdlet` investigation** ([#164](https://github.com/saveenr/VisioAutomation/issues/164), unscheduled 2026-12-23). It comes back if [#163](https://github.com/saveenr/VisioAutomation/issues/163) turns out to need it.
+- **Troubleshooting page for the .NET gitbook** ([#133](https://github.com/saveenr/VisioAutomation/issues/133), unscheduled 2026-12-23). It waits for real user reports to build on.
+- **Experiments** (outside the plan; they happen only if something forces them or there is spare capacity): ShapeSheet query ergonomics, LINQ and other shapes ([#170](https://github.com/saveenr/VisioAutomation/issues/170), no milestone), research into other layout algorithms beyond our own and MSAGL ([#251](https://github.com/saveenr/VisioAutomation/issues/251), no milestone), whether MCP support is worth adding ([#255](https://github.com/saveenr/VisioAutomation/issues/255), no milestone), whether single-file `.cs` apps (`dotnet run file.cs`) could carry the doc samples ([#250](https://github.com/saveenr/VisioAutomation/issues/250), no milestone; a 2026-11-20 probe showed it works with limits, so it is parked for a later experiment), and the NetOffice investigation below.
 - **Long-term investigation: replace the Visio PIA with NetOffice / NetOfficeFw** ([#158](https://github.com/saveenr/VisioAutomation/issues/158), retitled and milestone removed 2026-11-20). Not part of the plan. It stays on the back burner until something forces it, for example the existing Visio PIA not working on modern .NET.
 - **New logo** ([#196](https://github.com/saveenr/VisioAutomation/issues/196), refresh and XAR to SVG; no milestone). [#80](https://github.com/saveenr/VisioAutomation/issues/80) ruled that branding belongs with the identity transition (Milestone A), so consider it alongside [#146](https://github.com/saveenr/VisioAutomation/issues/146) and [#147](https://github.com/saveenr/VisioAutomation/issues/147).
 - Documentation work past the CY26Q4 burst &mdash; continuous into 2027 as items come up.
@@ -143,11 +157,11 @@ The semester schedule above is the *when*. The themed milestones below are the *
 **Items:** see CY27Q1 schedule above. Detail in [`futures/build-and-code.md`](futures/build-and-code.md) and [`futures/releases.md`](futures/releases.md).
 
 ### Milestone C &mdash; Modern .NET (multi-target)
-**Theme:** Move to .NET 11 and add a PowerShell 7 module, after the feature, test and docs work on the current line. Direction set 2026-11-20, prompted by Microsoft's announcement that PowerShell 7 will ship with the next release of Windows. Replacing the Visio PIA with NetOffice / NetOfficeFw is **not** part of this milestone; it is a long-term investigation (see "Beyond CY27Q2"). C# 14 features are also held back until the libraries target modern .NET (decision 2026-11-20), so none are adopted in 2026.
+**Theme:** Move to .NET 11 and add a PowerShell 7 module, after the feature, test and docs work on the current line. Direction set 2026-11-20, prompted by Microsoft's announcement that PowerShell 7 will ship with the next release of Windows. Replacing the Visio PIA with NetOffice / NetOfficeFw is **not** part of this milestone; it is a long-term investigation (see "Beyond CY27Q3"). C# 14 features are also held back until the libraries target modern .NET (decision 2026-11-20), so none are adopted in 2026.
 
 **User impact:** Modern C# features and better modern-.NET performance become available. Existing `net472` consumers are unaffected if the libraries multi-target. Windows PowerShell 5.1 users of VisioPS keep the `net472` build; PowerShell 7+ users get the .NET 11 build. If multi-targeting turns out not to work, the fallback is a separate new line with a maintenance branch for the current one. Windows PowerShell 5.1 stays in use for a long time, so the current line keeps getting bug fixes.
 
-**Semesters:** CY27Q1 (a time-boxed spike on whether the existing Visio PIA works for COM interop on .NET 11) &rarr; CY27Q2 (implementation begins). Sequenced after Milestone B.
+**Semesters:** CY27Q1 (the version decision [#279](https://github.com/saveenr/VisioAutomation/issues/279), then the rest of the spike [#249](https://github.com/saveenr/VisioAutomation/issues/249)) &rarr; CY27Q2 (implementation). Sequenced after Milestone B.
 
 **Items:** see CY27Q1 and CY27Q2 schedules above. Detail in [`futures/build-and-code.md`](futures/build-and-code.md).
 
@@ -156,9 +170,9 @@ The semester schedule above is the *when*. The themed milestones below are the *
 
 **User impact:** Friendlier authoring for VisioPS users &mdash; nickname registry, block-style nesting for containers, bulk shape operations, custom-property authoring without manual `EncodeValues()`. Limited to the items the May 2026 scoping review picks; rest stays in backlog.
 
-**Semesters:** CY26Q2 (review) &rarr; CY27Q1 (design and implementation; slipped from CY26Q3).
+**Semesters:** CY26Q2 (review) &rarr; CY27Q1 ([#163](https://github.com/saveenr/VisioAutomation/issues/163)) &rarr; CY27Q3 (new cmdlet designs, [#162](https://github.com/saveenr/VisioAutomation/issues/162)).
 
-**Items:** see CY27Q1 schedule above. Detail in [`futures/build-and-code.md`](futures/build-and-code.md).
+**Items:** see CY27Q1 and CY27Q3 schedules above. Detail in [`futures/build-and-code.md`](futures/build-and-code.md).
 
 ### Milestone E &mdash; Documentation completeness
 **Theme:** Close documentation gaps on user-facing gitbooks and in-repo dev guides. Includes the long-running policy decisions about *where* docs live and *what* is public.
@@ -167,7 +181,7 @@ The semester schedule above is the *when*. The themed milestones below are the *
 
 **Semesters:** CY26Q3 (concentrated burst &mdash; the existing docs issues + the location/public-API decisions). Continuous through CY26Q4 and into 2027 as items come up.
 
-**Items:** see the CY27Q1 and CY27Q2 schedules above. Detail in [`futures/docs.md`](futures/docs.md).
+**Items:** see the CY27Q1 schedule and "Beyond CY27Q3" above. Detail in [`futures/docs.md`](futures/docs.md).
 
 **Plus longer-running items not yet semester-assigned** (will be picked up as bandwidth allows):
 - Restructure user-docs repos &mdash; gated on the docs-location decision ([#157](https://github.com/saveenr/VisioAutomation/issues/157)).
@@ -188,9 +202,9 @@ The semester schedule above is the *when*. The themed milestones below are the *
 
 **User impact:** *Audience-reducing.* Consumers still on Visio 2010 (released 2010, mainstream support ended 2015, extended support ended 2020) would no longer see new releases. Visio 2013+ users get access to capabilities the 2013-era Visio API added.
 
-**Semesters:** CY27Q1 (audit) &rarr; CY27Q2 (branding decision &rarr; implementation).
+**Semesters:** unscheduled since 2026-12-23 (was CY27Q1 and CY27Q2).
 
-**Items:** see CY27Q1 and CY27Q2 schedules above.
+**Items:** see "Beyond CY27Q3" above.
 
 ### Milestone H &mdash; Visio repo portfolio audit
 **Theme:** Take stock of the broader Visio-related repo portfolio. Make each repo's status visible; decide what to retire / merge / maintain.
@@ -199,7 +213,7 @@ The semester schedule above is the *when*. The themed milestones below are the *
 
 **Semesters:** CY26Q2 (Phase H1: index + per-repo READMEs). CY26Q3+ for Phase H2 (per-repo retire/merge/maintain decisions, opportunistic).
 
-**Status (2026-11-20):** Phase H1 is done ([#152](https://github.com/saveenr/VisioAutomation/issues/152) closed 2026-05-08). Phase H2 is unscheduled; the one open piece is [#180](https://github.com/saveenr/VisioAutomation/issues/180) (consolidate Visio-PIAs), in CY27Q2. `visio-templates` was deleted, so the list below has one fewer live repo.
+**Status (2026-11-20):** Phase H1 is done ([#152](https://github.com/saveenr/VisioAutomation/issues/152) closed 2026-05-08). Phase H2 is unscheduled; the one open piece is [#180](https://github.com/saveenr/VisioAutomation/issues/180) (consolidate Visio-PIAs), in CY27Q3. `visio-templates` was deleted, so the list below has one fewer live repo.
 
 **Items:** see CY26Q2 schedule. Phase H2 not yet scheduled to a specific semester. Repos in scope:
 
@@ -219,9 +233,9 @@ The semester schedule above is the *when*. The themed milestones below are the *
 
 **User impact:** Consumers of the diagram models get a smaller, consistent surface. Some outcomes may remove or reshape public types ([#221](https://github.com/saveenr/VisioAutomation/issues/221) `ContainerLayout`; [#218](https://github.com/saveenr/VisioAutomation/issues/218), the Box layout, and [#220](https://github.com/saveenr/VisioAutomation/issues/220), the form page model, were removed on 2026-11-20), which is a compatibility decision under the [`VisioScripting` public-API contract](decisions/visioscripting-public-api.md) and the changelog rules.
 
-**Semesters:** CY26Q4 for the first three sub-issues of [#236](https://github.com/saveenr/VisioAutomation/issues/236) (#299, #301, #303, done); CY27Q1 for [#198](https://github.com/saveenr/VisioAutomation/issues/198), [#199](https://github.com/saveenr/VisioAutomation/issues/199), [#221](https://github.com/saveenr/VisioAutomation/issues/221) and [#223](https://github.com/saveenr/VisioAutomation/issues/223); CY27Q2 for the rest of #236 (#300, #302, #304) and [#310](https://github.com/saveenr/VisioAutomation/issues/310), split from #223. The type decisions [#218](https://github.com/saveenr/VisioAutomation/issues/218) and [#220](https://github.com/saveenr/VisioAutomation/issues/220) were taken together on 2026-11-20; the docs side of each is listed in [`futures/docs.md`](futures/docs.md).
+**Semesters:** CY26Q4 for the first three sub-issues of [#236](https://github.com/saveenr/VisioAutomation/issues/236) (#299, #301, #303, done); CY27Q1 for [#198](https://github.com/saveenr/VisioAutomation/issues/198), [#199](https://github.com/saveenr/VisioAutomation/issues/199), [#221](https://github.com/saveenr/VisioAutomation/issues/221) and [#223](https://github.com/saveenr/VisioAutomation/issues/223); CY27Q2 for [#310](https://github.com/saveenr/VisioAutomation/issues/310), split from #223; CY27Q3 for the rest of #236 (#300, #302, #304). The type decisions [#218](https://github.com/saveenr/VisioAutomation/issues/218) and [#220](https://github.com/saveenr/VisioAutomation/issues/220) were taken together on 2026-11-20; the docs side of each is listed in [`futures/docs.md`](futures/docs.md).
 
-**Items:** see the CY26Q4, CY27Q1 and CY27Q2 schedules above.
+**Items:** see the CY26Q4, CY27Q1, CY27Q2 and CY27Q3 schedules above.
 
 ---
 
@@ -244,6 +258,6 @@ Older issues triaged on 2026-05-07. Per-issue rationale in [#151's decision comm
 - When a milestone item lands, move it from this doc to [`COMPLETED.md`](COMPLETED.md) (or strike it through here if the semester is mid-flight).
 - When a proposed semester slips, move the item to a later semester in this doc and re-tag the GitHub issue's milestone.
 - When a new item arrives, decide its semester first (when does it land?), then its themed milestone (what kind of work is it?). Add to the semester schedule and tag the issue accordingly.
-- Add new semesters as the long-term picture clarifies. CY27Q3 and beyond aren't yet structured here; they will be when the current 2027 work matures enough to forecast.
+- Add new semesters as the long-term picture clarifies. CY27Q4 and beyond aren't yet structured here; they will be when the current 2027 work matures enough to forecast.
 - The targets here are not commitments to consumers &mdash; release notes and CHANGELOGs are the authoritative "what's shipped when" record. This doc is internal planning.
 - The guiding principle (improve before audience-reducing changes) governs sequencing. If a future change bumps a 2027+ item earlier, the principle should be revisited at the same time, not silently overruled.
